@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЗЕРНО — обсмажувальня спешелті-кави</title>
+<meta name="description" content="Вигаданий бренд для портфоліо. Обсмажуємо щовівторка малими партіями: фільтр та еспресо, підписка, рецепти заварювання.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#15100C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2315100C'/%3E%3Cpath d='M32 10c-10 6-14 16-12 26s10 18 12 18c2 0 10-8 12-18S42 16 32 10Z' fill='%23C8925A'/%3E%3Cpath d='M32 14c-3 10 3 20 0 36' stroke='%2315100C' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Журнальна сторінка, що читається згори вниз; профіль обсмаження — головний мотив */
+  :root {
+    --bg: #15100C;      /* еспресо */
+    --bg2: #1E1712;
+    --paper: #F1E9DF;   /* молочна піна */
+    --mute: #A8998A;
+    --crema: #C8925A;   /* акцент */
+    --green: #8FA37B;   /* зелене (необсмажене) зерно */
+    --line: rgba(241,233,223,.12);
+    --serif: "Cormorant", "Playfair Display", Georgia, serif;
+    --sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(.2,.7,.1,1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--paper); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  img { max-width: 100%; display: block; }
+  :focus-visible { outline: 2px solid var(--crema); outline-offset: 3px; }
+  .wrap { width: min(1200px, 100%); margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: .95; text-wrap: balance; }
+  em { font-style: italic; color: var(--crema); }
+
+  /* header */
+  header { position: fixed; inset: 0 0 auto; z-index: 20; padding-top: env(safe-area-inset-top, 0px); transition: background .4s, backdrop-filter .4s; }
+  header.solid { background: rgba(21,16,12,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font: italic 600 30px var(--serif); letter-spacing: .01em; }
+  .logo svg { width: 26px; height: 26px; }
+  nav.top { display: flex; gap: 28px; font-size: 14px; color: var(--mute); }
+  nav.top a:hover { color: var(--paper); }
+  .cart { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 40px; padding: 8px 16px; font-size: 14px; }
+  .cart b { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: var(--crema); color: var(--bg); font: 600 12px var(--mono); padding: 0 6px; }
+  .cart.bump b { animation: bump .5s var(--ease); }
+  @keyframes bump { 40% { transform: scale(1.4); } }
+
+  /* hero */
+  .hero { position: relative; min-height: min(100svh, 980px); display: grid; align-items: end; padding: 120px 0 56px; overflow: hidden; }
+  .hero .ph { position: absolute; inset: 0; background: url("img/roast.webp") 60% 50% / cover; opacity: .38; transform: scale(1.08); animation: slowzoom 24s var(--ease) forwards; }
+  @keyframes slowzoom { to { transform: scale(1); } }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(21,16,12,.6) 0%, transparent 30%, rgba(21,16,12,.4) 55%, var(--bg) 100%); }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: end; }
+  .hero h1 { font-size: clamp(76px, 15vw, 210px); font-style: italic; letter-spacing: -.02em; margin: 14px 0 18px; }
+  .hero h1 span { display: inline-block; opacity: 0; transform: translateY(40px); animation: rise 1.1s var(--ease) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .hero p.lead { font-size: clamp(17px, 1.6vw, 20px); max-width: 30em; color: #dccfc1; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 40px; padding: 15px 26px; font-weight: 500; font-size: 15px;
+    background: var(--crema); color: var(--bg); transition: transform .3s var(--ease), background .3s; }
+  .btn:hover { transform: translateY(-2px); background: #d9a46c; }
+  .btn.ghost { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--paper); }
+
+  /* roast curve card */
+  .curve { background: rgba(30,23,18,.78); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 18px; padding: 20px 20px 14px; }
+  .curve header { position: static; display: flex; justify-content: space-between; align-items: baseline; padding: 0; margin-bottom: 8px; background: none; border: 0; backdrop-filter: none; }
+  .curve h4 { font: italic 600 24px var(--serif); }
+  .curve svg { width: 100%; height: auto; overflow: visible; }
+  .curve .grid line { stroke: var(--line); }
+  .curve .ax { fill: var(--mute); font: 10px var(--mono); }
+  .curve .bt { fill: none; stroke: var(--crema); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 3.2s var(--ease) .6s forwards; }
+  .curve .ror { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; animation: fade 1s ease 2.4s forwards; }
+  .curve .ev circle { fill: var(--bg); stroke: var(--paper); stroke-width: 1.5; }
+  .curve .ev text { fill: var(--paper); font: 10px var(--mono); }
+  .curve .ev { opacity: 0; animation: fade .6s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  .curve .legend { display: flex; gap: 18px; margin-top: 6px; }
+  .curve .legend span { display: flex; align-items: center; gap: 6px; }
+  .curve .legend i { width: 14px; height: 2px; background: var(--crema); }
+  .curve .legend i.g { background: var(--green); }
+
+  /* marquee */
+  .marquee { border-block: 1px solid var(--line); overflow: hidden; white-space: nowrap; padding: 16px 0; }
+  .marquee div { display: inline-block; animation: mq 38s linear infinite; font: italic 500 28px var(--serif); color: var(--mute); }
+  .marquee span { color: var(--crema); margin: 0 22px; font-style: normal; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  section.block { padding: clamp(72px, 11vw, 140px) 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 44px; }
+  .head h2 { font-size: clamp(48px, 7vw, 96px); }
+  .head p { max-width: 26em; color: var(--mute); }
+
+  /* coffee cards */
+  .coffees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .coffee { background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .5s var(--ease), border-color .4s; }
+  .coffee:hover { transform: translateY(-6px); border-color: rgba(200,146,90,.45); }
+  .coffee .img { aspect-ratio: 4/3.4; background: center / cover; position: relative; overflow: hidden; }
+  .coffee .img::after { content: ""; position: absolute; inset: 0; background: inherit; transition: transform 1.2s var(--ease); }
+  .coffee:hover .img::after { transform: scale(1.06); }
+  .coffee .tag { position: absolute; z-index: 1; top: 14px; left: 14px; background: var(--bg); border-radius: 30px; padding: 5px 12px; }
+  .coffee .body { padding: 22px 22px 20px; display: grid; gap: 14px; flex: 1; }
+  .coffee h3 { font-size: 36px; }
+  .coffee .origin { color: var(--mute); font-size: 14px; }
+  .notes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .notes span { font-size: 13px; border: 1px solid var(--line); border-radius: 30px; padding: 4px 11px; }
+  .meter { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 100%; max-width: 30px; height: 6px; border-radius: 3px; background: var(--line); flex: 1; }
+  .dots i.on { background: var(--crema); }
+  .buy { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+  .price { font: 600 26px var(--serif); }
+  .price small { font: 12px var(--mono); color: var(--mute); margin-left: 4px; }
+  .add { border-radius: 30px; padding: 10px 18px; background: var(--paper); color: var(--bg); font-weight: 500; font-size: 14px; transition: background .3s, transform .3s; }
+  .add:hover { background: var(--crema); }
+  .add.done { background: var(--green); }
+
+  /* brew calculator */
+  .brew { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .brew .photo { aspect-ratio: 4/5; border-radius: 24px; background: url("img/pour.webp") center / cover; position: relative; }
+  .brew .photo .badge { position: absolute; right: -14px; bottom: 32px; background: var(--crema); color: var(--bg); border-radius: 50%; width: 120px; height: 120px;
+    display: grid; place-items: center; text-align: center; font: italic 600 26px/1 var(--serif); transform: rotate(-8deg); }
+  .brew h2 { font-size: clamp(44px, 6vw, 80px); margin-bottom: 18px; }
+  .methods { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0; }
+  .methods button { border: 1px solid var(--line); border-radius: 30px; padding: 9px 16px; font-size: 14px; transition: .25s; }
+  .methods button[aria-pressed="true"] { background: var(--paper); color: var(--bg); border-color: var(--paper); }
+  .slider { display: grid; gap: 10px; }
+  .slider input { width: 100%; accent-color: var(--crema); }
+  .recipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 22px; }
+  .recipe div { background: var(--bg); padding: 18px 16px; }
+  .recipe b { display: block; font: 600 34px var(--serif); font-variant-numeric: tabular-nums; }
+  .steps { list-style: none; counter-reset: s; display: grid; gap: 10px; margin-top: 22px; color: #dccfc1; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+  .steps li::before { content: attr(data-t); font: 12px var(--mono); color: var(--crema); padding-top: 4px; }
+
+  /* subscription */
+  .sub { position: relative; border-radius: 28px; overflow: hidden; display: grid; grid-template-columns: 1.1fr 1fr; background: var(--bg2); border: 1px solid var(--line); }
+  .sub .txt { padding: clamp(28px, 5vw, 64px); display: grid; gap: 18px; align-content: center; }
+  .sub h2 { font-size: clamp(44px, 6vw, 84px); }
+  .sub .pic { background: url("img/cold.webp") center / cover; min-height: 320px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .plans label { border: 1px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; transition: .25s; display: grid; gap: 2px; }
+  .plans input { position: absolute; opacity: 0; }
+  .plans label:has(input:checked) { border-color: var(--crema); background: rgba(200,146,90,.1); }
+  .plans label:has(input:focus-visible) { outline: 2px solid var(--crema); outline-offset: 2px; }
+  .plans b { font: 600 26px var(--serif); }
+  .plans span { font-size: 13px; color: var(--mute); }
+  form.lead { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  form.lead input { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 40px; padding: 14px 20px; color: var(--paper); font: inherit; outline: none; }
+  form.lead input:focus { border-color: var(--crema); }
+  .ok { color: var(--green); font-size: 15px; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 calc(40px + env(safe-area-inset-bottom, 0px)); color: var(--mute); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+  /* reveal */
+  .rv { opacity: 0; transform: translateY(30px); transition: opacity .9s ease, transform 1s var(--ease); }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav.top { display: none; }
+    .hero .wrap, .brew, .sub { grid-template-columns: 1fr; }
+    .coffees { grid-template-columns: 1fr; }
+    .recipe { grid-template-columns: repeat(2, 1fr); }
+    .brew .photo { aspect-ratio: 4/3; }
+    .brew .photo .badge { right: 12px; width: 96px; height: 96px; font-size: 21px; }
+    .sub .pic { min-height: 220px; order: -1; }
+    .hero .ph { background-image: url("img/roast-m.webp"); }
+  }
+  @media (max-width: 520px) { .plans { grid-template-columns: 1fr; } form.lead { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; }
+    .hero h1 span, .rv, .curve .ev, .curve .ror { opacity: 1 !important; transform: none !important; } .curve .bt { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="ЗЕРНО, на початок">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-12 7-17 19-14 31s12 21 14 21c2 0 11-9 14-21S44 13 32 6Z" fill="#C8925A"/><path d="M32 11c-4 12 4 24 0 42" stroke="#15100C" stroke-width="3.5" fill="none"/></svg>
+      Зерно
+    </a>
+    <nav class="top"><a href="#coffee">Кава</a><a href="#brew">Рецепти</a><a href="#sub">Підписка</a></nav>
+    <a href="#coffee" class="cart" id="cart">Кошик <b id="cartN">0</b></a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="ph" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <p class="mono">Обсмажувальня · партії по 12 кг · щовівторка</p>
+      <h1 aria-label="Зерно"><span>З</span><span style="animation-delay:.08s">е</span><span style="animation-delay:.16s">р</span><span style="animation-delay:.24s">н</span><span style="animation-delay:.32s">о</span></h1>
+      <p class="lead">Спешелті-кава, обсмажена <em>не раніше ніж за сім днів</em> до того, як ви її заварите. Кожну партію ми записуємо — ось профіль сьогоднішньої.</p>
+      <div class="ctas"><a href="#coffee" class="btn">Обрати каву →</a><a href="#brew" class="btn ghost">Як заварити</a></div>
+    </div>
+    <figure class="curve" aria-label="Профіль обсмаження: температура зерна зростає від 95 до 205 градусів за 11 хвилин, перший крек на 9:20">
+      <header><h4>Профіль партії №214</h4><span class="mono">Ефіопія · фільтр</span></header>
+      <svg viewBox="0 0 400 220" role="img">
+        <g class="grid">
+          <line x1="36" y1="20" x2="392" y2="20"/><line x1="36" y1="70" x2="392" y2="70"/><line x1="36" y1="120" x2="392" y2="120"/><line x1="36" y1="170" x2="392" y2="170"/>
+        </g>
+        <text class="ax" x="0" y="24">240°</text><text class="ax" x="0" y="74">180°</text><text class="ax" x="0" y="124">120°</text><text class="ax" x="6" y="174">60°</text>
+        <text class="ax" x="36" y="196">0:00</text><text class="ax" x="190" y="196">5:30</text><text class="ax" x="360" y="196">11:00</text>
+        <!-- температура зерна (BT): шкала y = 220 - °C/240*200 ... спрощено -->
+        <path class="bt" d="M36 141 C 52 168, 70 176, 92 170 S 150 132, 200 104 S 290 64, 330 52 S 380 40, 392 37"/>
+        <path class="ror" d="M36 60 C 80 52, 120 70, 200 96 S 320 140, 392 160"/>
+        <g class="ev" style="animation-delay:1.4s"><circle cx="150" cy="128" r="4"/><text x="122" y="150">сушіння</text></g>
+        <g class="ev" style="animation-delay:2.2s"><circle cx="252" cy="80" r="4"/><text x="214" y="102">Мейяр</text></g>
+        <g class="ev" style="animation-delay:3s"><circle cx="330" cy="52" r="5"/><text x="276" y="40">перший крек 9:20</text></g>
+      </svg>
+      <div class="legend mono"><span><i></i>температура зерна</span><span><i class="g"></i>швидкість нагріву</span></div>
+    </figure>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="block" id="coffee">
+  <div class="wrap">
+    <div class="head rv"><h2>Цього <em>тижня</em></h2><p>Три лоти, обсмажені у вівторок. Відправляємо в середу, тож ви отримаєте каву на піку смаку — через 5–7 днів після обсмаження.</p></div>
+    <div class="coffees" id="coffees"></div>
+  </div>
+</section>
+
+<section class="block" id="brew" style="padding-top:0">
+  <div class="wrap brew">
+    <div class="photo rv"><div class="badge">1 : 16</div></div>
+    <div class="rv">
+      <p class="mono">Калькулятор заварювання</p>
+      <h2>Скільки <em>кави</em> на чашку?</h2>
+      <p style="color:var(--mute)">Оберіть спосіб і кількість чашок — порахуємо грами, воду й час.</p>
+      <div class="methods" role="group" aria-label="Спосіб заварювання" id="methods"></div>
+      <div class="slider">
+        <label for="cups" class="mono">Чашок: <b id="cupsV" style="color:var(--paper)">2</b></label>
+        <input id="cups" type="range" min="1" max="6" value="2">
+      </div>
+      <div class="recipe" aria-live="polite">
+        <div><span class="mono">Кава</span><b id="rG">30 г</b></div>
+        <div><span class="mono">Вода</span><b id="rW">480 мл</b></div>
+        <div><span class="mono">Темп.</span><b id="rT">93°</b></div>
+        <div><span class="mono">Час</span><b id="rS">3:30</b></div>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="sub" style="padding-top:0">
+  <div class="wrap">
+    <div class="sub rv">
+      <div class="txt">
+        <p class="mono">Підписка</p>
+        <h2>Свіже зерно <em>щомісяця</em></h2>
+        <p style="color:#dccfc1">Новий лот у поштовій скриньці. Пауза чи скасування — в один клік, без дзвінків.</p>
+        <div class="plans" role="radiogroup" aria-label="Обсяг на місяць">
+          <label><input type="radio" name="plan" value="250" checked><b>250 г</b><span>≈ 16 чашок · 420 ₴</span></label>
+          <label><input type="radio" name="plan" value="500"><b>500 г</b><span>≈ 33 чашки · 780 ₴</span></label>
+          <label><input type="radio" name="plan" value="1000"><b>1 кг</b><span>≈ 66 чашок · 1450 ₴</span></label>
+        </div>
+        <form class="lead" id="subForm" novalidate>
+          <label for="subPhone" class="mono" style="grid-column:1/-1">Телефон для підтвердження</label>
+          <input id="subPhone" type="tel" inputmode="tel" placeholder="+38 (0__) ___ __ __" autocomplete="tel">
+          <button class="btn" type="submit">Оформити</button>
+        </form>
+        <p class="ok" id="subOk" aria-live="polite"></p>
+      </div>
+      <div class="pic" role="img" aria-label="Холодне заварювання з молоком"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>ЗЕРНО — вигаданий бренд. Концепт для портфоліо.</span><span class="mono">Фото: Unsplash</span></div>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+
+// кава тижня
+const COFFEES = [
+  { name: "Гуджі", origin: "Ефіопія · натуральна обробка · 2100 м", tag: "Фільтр", roast: 1, acid: 4, img: "img/beans.webp",
+    notes: ["полуниця", "жасмин", "какао"], price: 420 },
+  { name: "Уїла", origin: "Колумбія · мита обробка · 1750 м", tag: "Фільтр · еспресо", roast: 2, acid: 3, img: "img/pour.webp",
+    notes: ["карамель", "червоне яблуко", "горіх"], price: 380 },
+  { name: "Серрадо", origin: "Бразилія · напівмита · 1100 м", tag: "Еспресо", roast: 3, acid: 1, img: "img/cold.webp",
+    notes: ["молочний шоколад", "фундук", "фінік"], price: 340 }
+];
+const dots = (n, max = 4) => `<span class="dots">${Array.from({ length: max }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span>`;
+$("#coffees").innerHTML = COFFEES.map((c, i) => `
+  <article class="coffee rv" style="transition-delay:${i * .08}s">
+    <div class="img" style="background-image:url('${c.img}')"><span class="tag mono">${c.tag}</span></div>
+    <div class="body">
+      <div><h3>${c.name}</h3><p class="origin">${c.origin}</p></div>
+      <div class="notes">${c.notes.map(n => `<span>${n}</span>`).join("")}</div>
+      <div class="meter mono"><span>Обсмаження</span>${dots(c.roast)}<span>Кислотність</span>${dots(c.acid)}</div>
+      <div class="buy"><span class="price">${c.price} ₴<small>/ 250 г</small></span><button class="add" data-i="${i}">У кошик</button></div>
+    </div>
+  </article>`).join("");
+
+let n = 0;
+$("#coffees").addEventListener("click", e => {
+  const b = e.target.closest(".add"); if (!b) return;
+  $("#cartN").textContent = ++n;
+  const c = $("#cart"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+  b.classList.add("done"); b.textContent = "Додано ✓";
+  setTimeout(() => { b.classList.remove("done"); b.textContent = "У кошик"; }, 1600);
+});
+
+// калькулятор: пропорція, температура й час для кожного способу
+const METHODS = {
+  "Пуровер": { ratio: 16, cup: 240, temp: 93, time: 210, steps: [["0:00", "Змочіть фільтр, злийте воду."], ["0:00", "Блумінг: 2× ваги кави, зачекайте 40 с."], ["0:40", "Лийте колами до половини об’єму."], ["1:30", "Долийте решту, тримайте рівень."], ["3:30", "Кава протекла — готово."]] },
+  "Аеропрес": { ratio: 14, cup: 200, temp: 88, time: 120, steps: [["0:00", "Перевернутий метод, засипте каву."], ["0:00", "Залийте всю воду, перемішайте 10 с."], ["1:30", "Переверніть на чашку."], ["2:00", "Повільно тисніть 30 с."]] },
+  "Френч-прес": { ratio: 15, cup: 250, temp: 95, time: 240, steps: [["0:00", "Крупний помел, залийте всю воду."], ["4:00", "Зніміть кірку ложкою."], ["4:00", "Опустіть поршень до поверхні й наливайте."]] },
+  "Колд брю": { ratio: 10, cup: 200, temp: 4, time: 64800, steps: [["0:00", "Крупний помел, холодна вода."], ["0:00", "Перемішайте, накрийте, у холодильник."], ["18 год", "Процідіть, розбавте 1:1."]] }
+};
+let method = "Пуровер";
+const fmt = s => s >= 3600 ? `${Math.round(s / 3600)} год` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+$("#methods").innerHTML = Object.keys(METHODS).map(m => `<button type="button" aria-pressed="${m === method}">${m}</button>`).join("");
+function calc() {
+  const m = METHODS[method], cups = +$("#cups").value, water = m.cup * cups;
+  $("#cupsV").textContent = cups;
+  $("#rG").textContent = Math.round(water / m.ratio) + " г";
+  $("#rW").textContent = water + " мл";
+  $("#rT").textContent = m.temp + "°";
+  $("#rS").textContent = fmt(m.time);
+  $("#steps").innerHTML = m.steps.map(([t, s]) => `<li data-t="${t}">${s}</li>`).join("");
+}
+$("#methods").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  method = b.textContent;
+  $("#methods").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  calc();
+});
+$("#cups").addEventListener("input", calc);
+calc();
+
+// біжучий рядок
+$("#mq").innerHTML = ("Обсмаження щовівторка<span>✦</span>Відправка в середу<span>✦</span>Партії по 12 кг<span>✦</span>Пік смаку на 5–7 день<span>✦</span>").repeat(4);
+
+// підписка (демо)
+$("#subPhone").addEventListener("input", e => {
+  let d = e.target.value.replace(/\D/g, ""); if (d.startsWith("0")) d = "38" + d; d = d.slice(0, 12);
+  const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10)];
+  e.target.value = d ? "+" + p[0] + (p[1] ? ` (${p[1]}` : "") + (p[1].length === 3 ? ")" : "") + [p[2], p[3], p[4]].filter(Boolean).map(x => " " + x).join("") : "";
+});
+$("#subForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const ph = $("#subPhone").value.replace(/\D/g, "");
+  if (ph.length < 12) { $("#subPhone").focus(); $("#subOk").textContent = "Вкажіть телефон повністю: +38 (0XX) XXX XX XX."; $("#subOk").style.color = "var(--crema)"; return; }
+  const plan = document.querySelector("input[name=plan]:checked").value;
+  $("#subOk").style.color = "";
+  $("#subOk").textContent = `Готово! Підписку на ${plan === "1000" ? "1 кг" : plan + " г"} оформлено — ми напишемо для підтвердження. (Демо: дані нікуди не надсилаються.)`;
+  e.target.reset();
+});
+
+// шапка й поява блоків
+addEventListener("scroll", () => $("#top").classList.toggle("solid", scrollY > 40), { passive: true });
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .15 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

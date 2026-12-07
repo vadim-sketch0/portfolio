@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="uk" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FERUM — двигуни, трансмісії та інші запчастини до вашого авто</title>
+<meta name="description" content="Двигуни, коробки передач, турбіни, дизельні форсунки та ПНВТ з автомобілів із США, Японії та Європи. Підбір за VIN-кодом, гарантія 14 днів, доставка Новою поштою по всій Україні.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#09090A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FERUM — запчастини зі США, Японії та Європи">
+<meta property="og:description" content="Оригінальні деталі з авто без пробігу Україною. Підбір за VIN, гарантія 14 днів.">
+<meta property="og:image" content="img/garage.webp">
+<meta property="og:locale" content="uk_UA">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"AutoPartsStore","name":"FERUM",
+ "priceRange":"₴₴",
+ "openingHours":"Mo-Fr 09:00-18:00","areaServed":"UA"}
+</script>
+<style>
+  :root {
+    --bg: #09090A; --bg2: #101012; --bg3: #17171A;
+    --fg: #F5F5F4; --muted: #A1A1A6;
+    --accent: #DE2929; --accent2: #9E1B1B;
+    --line: rgba(255,255,255,.09); --line2: rgba(255,255,255,.16);
+    --dsp: "Unbounded", "Montserrat", system-ui, sans-serif;
+    --bd: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    --ease: cubic-bezier(.77,0,.18,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: var(--bd); font-weight: 400; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .dsp { font-family: var(--dsp); font-weight: 700; text-transform: uppercase; }
+
+  /* ---------- Loader ---------- */
+  #loader { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: grid; place-items: center; transition-duration: .5s;
+    transition: opacity .8s ease, visibility .8s; }
+  #loader.done { opacity: 0; visibility: hidden; }
+  #loader .box { display: grid; gap: 28px; justify-items: center; }
+
+  #loader .pct { font: 700 clamp(48px, 10vw, 120px) var(--dsp); letter-spacing: -.02em; }
+  #loader .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); transition: width 1s var(--ease); }
+
+
+
+
+
+  /* ---------- Header ---------- */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between;
+    align-items: center; padding: 24px 40px; background: linear-gradient(rgba(9,9,10,.7), transparent); }
+  .mark { display: inline-flex; align-items: center; gap: 10px; font: 800 22px var(--dsp); letter-spacing: .06em; color: var(--fg); }
+  .mark i { font-style: normal; position: relative; display: grid; place-items: center; width: 38px; height: 38px; background: var(--accent);
+    font: 700 17px var(--dsp); letter-spacing: 0; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+  .mark sub { position: absolute; top: 3px; left: 4px; font: 600 8px var(--bd); vertical-align: 0; opacity: .85; }
+  #loader .mark { font-size: clamp(30px, 6vw, 48px); gap: 16px; animation: logoIn 1.1s var(--ease) both; }
+  #loader .mark i { width: 1.7em; height: 1.7em; font-size: .78em; }
+  #loader .mark sub { font-size: 11px; top: 5px; left: 6px; }
+  .tools { display: flex; gap: 26px; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .tools > a, .tools > button { opacity: .75; transition: opacity .3s; }
+  .tools > a:hover, .tools > button:hover { opacity: 1; }
+  .tools .phone { opacity: 1; text-align: right; letter-spacing: .04em; font-size: 14px; text-transform: none; }
+  .tools .phone small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; clip-path: var(--cut);
+    padding: 15px 26px; font: 700 12px var(--bd); letter-spacing: .12em; text-transform: uppercase; transition: background .3s, translate .4s var(--ease); opacity: 1 !important; }
+  .btn:hover { background: var(--accent2); }
+  .btn.ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line2); clip-path: none; }
+  .btn.ghost:hover { background: rgba(255,255,255,.06); }
+  #sound { display: flex; gap: 3px; align-items: flex-end; height: 14px; }
+  #sound i { width: 2px; background: var(--fg); height: 3px; transition: height .3s; }
+  #sound.on i { animation: eq 1s infinite ease-in-out; background: var(--accent); }
+  #sound.on i:nth-child(2) { animation-delay: .2s } #sound.on i:nth-child(3) { animation-delay: .4s } #sound.on i:nth-child(4) { animation-delay: .1s }
+  @keyframes eq { 0%,100% { height: 3px } 50% { height: 14px } }
+
+  /* ---------- Ticker ---------- */
+  .ticker { position: fixed; top: 84px; left: 0; right: 0; z-index: 39; overflow: hidden; white-space: nowrap; pointer-events: none;
+    font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); opacity: .7; }
+  .ticker div { display: inline-block; animation: tick 40s linear infinite; }
+  .ticker span { color: var(--accent); margin: 0 14px; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  /* ---------- Slides ---------- */
+  #slides { position: fixed; inset: 0; }
+  .slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden;
+    clip-path: inset(0 0 100% 0); transition: clip-path 1.1s var(--ease), visibility 0s 1.1s; }
+  .slide.active { visibility: visible; clip-path: inset(0 0 0 0); z-index: 2; transition: clip-path 1.1s var(--ease), visibility 0s; }
+  .slide.leaving { visibility: visible; z-index: 1; clip-path: inset(0); }
+  .slide .bg { position: absolute; inset: -5%; background-size: cover; background-position: center;
+    transform: scale(1.15); transition: transform 2.4s var(--ease); filter: brightness(.42) saturate(.85); }
+  .slide.active .bg { transform: scale(1); }
+  .slide .shade { position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(9,9,10,.92) 0%, rgba(9,9,10,.55) 45%, rgba(9,9,10,.1) 100%),
+                linear-gradient(0deg, rgba(9,9,10,.9) 0%, transparent 40%); }
+  .slide .bignum { position: absolute; right: 6vw; top: 50%; transform: translateY(-50%); font: 800 clamp(160px, 34vw, 520px) var(--dsp);
+    color: rgba(255,255,255,.035); line-height: 1; pointer-events: none; }
+  .slide .content { position: absolute; left: 8vw; bottom: 15vh; right: 8vw; max-width: 980px; }
+  .slide .kicker { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; letter-spacing: .25em;
+    text-transform: uppercase; color: var(--muted); }
+  .slide .kicker b { color: var(--accent); font-family: var(--dsp); letter-spacing: .1em; }
+  .slide .kicker::after { content: ""; width: 48px; height: 1px; background: var(--line2); }
+  .slide h1 { font: 800 clamp(36px, 7vw, 112px) var(--dsp); text-transform: uppercase; line-height: .98; letter-spacing: -.02em;
+    margin: 18px 0 20px; overflow: hidden; padding-bottom: .06em; }
+  .slide h1 .w { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: top; padding-bottom: .04em; }
+  .slide h1 .c { display: inline-block; transform: translateY(115%) rotate(8deg); transform-origin: 0 100%;
+    transition: transform .9s var(--ease) calc(.3s + var(--d) * .028s); }
+  .slide.active h1 .c { transform: none; }
+  .slide.rev:not(.active):not(.leaving) { clip-path: inset(100% 0 0 0); }
+  .slide.active .bg { animation: kb 18s ease-in-out 1.2s infinite alternate; }
+  @keyframes kb { from { scale: 1; } to { scale: 1.08; } }
+  .slide .glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 45%), rgba(222,41,41,.22), transparent 62%); }
+  .slide .hint { position: absolute; right: 8vw; bottom: 15vh; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    font-size: 10px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); writing-mode: vertical-rl; }
+  .slide .hint i { width: 1px; height: 70px; background: var(--line2); position: relative; overflow: hidden; }
+  .slide .hint i::after { content: ""; position: absolute; left: 0; top: -30px; width: 1px; height: 30px; background: var(--accent);
+    animation: drip 1.8s var(--ease) infinite; }
+  @keyframes drip { to { top: 100%; } }
+  .vinbg { position: absolute; left: 8vw; right: 8vw; top: 17vh; font: 800 clamp(22px, 5vw, 84px) var(--dsp); letter-spacing: .03em;
+    color: rgba(255,255,255,.13); white-space: nowrap; pointer-events: none; }
+  .vinbg span { opacity: 0; transition: opacity .25s, color .4s; }
+  .slide.active .vinbg span { opacity: 1; transition-delay: calc(.5s + var(--d) * .07s); }
+  .slide.active .vinbg span.m { color: var(--accent); }
+  .vinbg small { display: flex; font: 600 11px var(--bd); letter-spacing: .2em; color: var(--muted); margin-top: 10px; }
+  .vinbg small b { color: var(--accent); margin-right: 8px; }
+  #edge { position: fixed; left: 0; right: 0; height: 2px; z-index: 35; pointer-events: none; opacity: 0;
+    background: var(--accent); box-shadow: 0 0 24px 4px rgba(222,41,41,.6); }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 80; pointer-events: none; opacity: .06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s ease calc(var(--i, 0) * .07s), transform .9s var(--ease) calc(var(--i, 0) * .07s); }
+  .rv.in { opacity: 1; transform: none; }
+
+  @keyframes logoIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .slide .sub { font-size: clamp(15px, 1.5vw, 20px); line-height: 1.5; color: #d6d6d6; max-width: 620px; opacity: 0; transform: translateY(20px);
+    transition: opacity .8s ease .7s, transform .8s var(--ease) .7s; }
+  .slide .sub b { color: var(--fg); }
+  .slide.active .sub { opacity: 1; transform: none; }
+  .slide .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; opacity: 0; transition: opacity .8s ease .85s; }
+  .slide.active .badges { opacity: 1; }
+  .badges span { border: 1px solid var(--line2); padding: 8px 14px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    background: rgba(9,9,10,.4); backdrop-filter: blur(6px); }
+  .badges span::before { content: "✓ "; color: var(--accent); }
+  .slide .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; opacity: 0; transform: translateY(14px);
+    transition: opacity .8s ease 1s, transform .8s var(--ease) 1s; }
+  .slide.active .actions { opacity: 1; transform: none; }
+
+  /* ---------- Index (01–NN) ---------- */
+  #index { position: fixed; right: 40px; top: 50%; transform: translateY(-50%); z-index: 40;
+    display: flex; flex-direction: column; gap: 7px; text-align: right; }
+  #index a { font: 600 12px var(--dsp); letter-spacing: .1em; color: var(--muted); display: flex; justify-content: flex-end;
+    align-items: center; gap: 10px; transition: color .3s; }
+  #index a { position: relative; }
+  #index a i { position: absolute; right: calc(100% + 16px); top: 50%; width: 190px; height: 112px; margin-top: -56px;
+    background: var(--bg3) center / cover; clip-path: inset(0 0 0 100%); transition: clip-path .5s var(--ease); pointer-events: none;
+    display: flex; align-items: flex-end; font: 700 11px var(--dsp); font-style: normal; letter-spacing: .04em; color: #fff; text-transform: uppercase; }
+  #index a i::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(9,9,10,.9)); }
+  #index a i span { position: relative; padding: 10px 12px; border-left: 2px solid var(--accent); margin: 0 0 10px 10px; padding: 2px 8px; }
+  #index a:hover i { clip-path: inset(0 0 0 0); }
+  #index a:hover, #index a.on { color: var(--fg); }
+  #index a.on::after { content: ""; width: 22px; height: 2px; background: var(--accent); }
+
+  /* ---------- Bottom bar ---------- */
+  footer { position: fixed; left: 40px; right: 40px; bottom: 26px; z-index: 40; display: flex; justify-content: space-between;
+    align-items: center; font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  footer button:hover { color: var(--fg); }
+  #counter { font-family: var(--dsp); letter-spacing: .1em; }
+  #counter b { color: var(--fg); }
+  .arrows { display: flex; gap: 8px; }
+  .arrows button { width: 46px; height: 46px; border: 1px solid var(--line2); color: var(--fg); transition: border-color .3s, background .3s, translate .4s var(--ease); }
+  .arrows button:hover { border-color: var(--accent); background: var(--accent); }
+  #progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--accent); z-index: 41; transition: width .9s var(--ease); }
+
+  /* ---------- Panel ---------- */
+  #panel { position: fixed; inset: 0; z-index: 60; background: var(--bg2); overflow-y: auto; overscroll-behavior: contain;
+    transform: translateY(100%); transition: transform 1s var(--ease); }
+  #panel.open { transform: none; }
+  #panel .close { position: fixed; top: 22px; right: 40px; z-index: 2; font-size: 12px; font-weight: 600; letter-spacing: .2em;
+    text-transform: uppercase; padding: 12px 18px; background: var(--bg3); border: 1px solid var(--line2); }
+  #panel .close:hover { border-color: var(--accent); }
+  #panel .hero { height: 42vh; min-height: 260px; background-size: cover; background-position: center; position: relative; }
+  #panel .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(16,16,18,.35), var(--bg2)); }
+  #panel .inner { max-width: 1140px; margin: 0 auto; padding: 0 40px 120px; position: relative; z-index: 1; margin-top: -120px; }
+  #panel .inner.nohero { margin-top: 0; padding-top: 120px; }
+  #panel .pnum { font: 700 14px var(--dsp); color: var(--accent); letter-spacing: .2em; }
+  #panel h2 { font: 800 clamp(34px, 6vw, 88px) var(--dsp); text-transform: uppercase; line-height: 1; letter-spacing: -.02em; margin-top: 10px; }
+  #panel .lead { font-size: 20px; color: #d6d6d6; margin: 20px 0 44px; max-width: 760px; line-height: 1.55; }
+  #panel h3.sec { font: 700 13px var(--bd); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 64px 0 22px;
+    display: flex; gap: 14px; align-items: center; }
+  #panel h3.sec::before { content: ""; width: 24px; height: 2px; background: var(--accent); }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); padding: 1px 0 0 1px;
+    margin-bottom: 44px; }
+  .meta > div { background: var(--bg2); padding: 22px 24px; border: 1px solid var(--line); margin: -1px 0 0 -1px; }
+  .meta dt { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .meta dd { font: 600 17px var(--bd); }
+  .text { line-height: 1.8; color: #c4c4c6; font-size: 16px; max-width: 820px; }
+  .text b { color: var(--fg); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); padding: 1px 0 0 1px; }
+  .cards div { background: var(--bg2); padding: 30px 26px; border: 1px solid var(--line); margin: -1px 0 0 -1px; position: relative; }
+  .cards div::after { content: ""; position: absolute; left: -1px; top: -1px; height: 2px; width: 0; background: var(--accent); transition: width .5s var(--ease); }
+  .cards div:hover::after { width: calc(100% + 2px); }
+  .cards div:hover { background: var(--bg3); }
+  .cards h4 { font: 700 15px var(--dsp); text-transform: uppercase; letter-spacing: .01em; line-height: 1.3; margin-bottom: 10px; }
+  .cards h4::before { content: ""; display: block; width: 24px; height: 2px; background: var(--accent); margin-bottom: 18px; }
+  .cards p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; }
+  .steps li { border-top: 2px solid var(--line2); padding-top: 20px; font: 700 14px var(--dsp); text-transform: uppercase; line-height: 1.35; }
+  .steps li:first-child { border-color: var(--accent); }
+  .steps li span { display: block; color: var(--accent); font-size: 26px; margin-bottom: 10px; }
+  .steps li p { font: 400 13px var(--bd); text-transform: none; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .vinbar { display: grid; grid-template-columns: 3fr 6fr 8fr; gap: 6px; margin-bottom: 8px; }
+  .vinbar div { border-top: 3px solid var(--accent); padding-top: 12px; }
+  .vinbar div:nth-child(2) { border-color: #e8e8e8; } .vinbar div:nth-child(3) { border-color: var(--muted); }
+  .vinbar b { font: 700 13px var(--dsp); display: block; margin-bottom: 4px; }
+  .vinbar span { font-size: 13px; color: var(--muted); }
+  .vinsample { font: 700 clamp(20px, 3.6vw, 44px) var(--dsp); letter-spacing: .14em; margin: 4px 0 24px; word-break: break-all; }
+  .vinsample i { font-style: normal; color: var(--accent); }
+  .vinsample u { text-decoration: none; color: var(--muted); }
+  details { border-bottom: 1px solid var(--line2); }
+  details summary { list-style: none; cursor: pointer; padding: 24px 40px 24px 0; position: relative; font: 600 18px var(--bd); }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 400 28px var(--bd);
+    color: var(--accent); transition: transform .3s; }
+  details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  details p { color: var(--muted); line-height: 1.75; padding: 0 0 24px; max-width: 820px; }
+
+  /* contact + form */
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .contact .big { font: 700 clamp(22px, 2.6vw, 34px) var(--dsp); display: inline-block; white-space: nowrap;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat; transition: background-size .5s var(--ease); }
+  .contact .big:hover { background-size: 100% 2px; }
+  .contact dl > div { margin-bottom: 28px; }
+  .contact dt { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .contact dd { font-size: 16px; line-height: 1.6; }
+  .contact dd small { color: var(--muted); font-size: 13px; }
+  .msgr { display: flex; flex-wrap: wrap; gap: 8px; }
+  .msgr a { --mc: var(--accent); border: 1px solid var(--line2); padding: 12px 20px; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; transition: .3s; }
+  .msgr a::before { content: "●"; color: var(--mc); margin-right: 8px; }
+  .msgr a:hover { background: var(--mc); border-color: var(--mc); color: #fff; }
+  .msgr a:hover::before { color: #fff; }
+  .msgr .tg { --mc: #229ED9; } .msgr .vb { --mc: #7360F2; } .msgr .wa { --mc: #25D366; }
+  .formbox { background: var(--bg3); border: 1px solid var(--line); padding: 34px; clip-path: var(--cut); }
+  .formbox h4 { font: 700 20px var(--dsp); text-transform: uppercase; margin-bottom: 6px; }
+  .formbox > p { color: var(--muted); font-size: 14px; margin-bottom: 26px; }
+  form { display: grid; gap: 20px; }
+  form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  form label { display: grid; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  form label small { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
+  form input, form textarea, form select { background: var(--bg2); border: 1px solid var(--line2); color: var(--fg);
+    font: 500 16px var(--bd); padding: 13px 14px; outline: none; transition: border-color .3s; resize: vertical; border-radius: 0; }
+  form input:focus, form textarea:focus, form select:focus { border-color: var(--accent); }
+  form input[name=vin] { text-transform: uppercase; letter-spacing: .14em; font-family: var(--dsp); font-size: 14px; }
+  form .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  form .chips label { display: block; }
+  form .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  form .chips span { display: block; border: 1px solid var(--line2); padding: 10px 14px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+    color: var(--fg); cursor: pointer; transition: .2s; text-transform: none; }
+  form .chips input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  form .chips input:focus-visible + span { outline: 2px solid var(--fg); outline-offset: 2px; }
+  form .hp { position: absolute; left: -9999px; }
+  form button[type=submit] { justify-self: start; border: 0; }
+  form .note { font-size: 12px; color: var(--muted); }
+  .sent { text-align: center; padding: 40px 10px; }
+  .sent b { display: block; font: 800 28px var(--dsp); text-transform: uppercase; margin-bottom: 12px; }
+  .sent b::before { content: "✓"; display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; background: var(--accent);
+    clip-path: var(--cut); font-size: 28px; }
+  .sent p { color: var(--muted); line-height: 1.6; }
+  .cta { margin-top: 72px; padding: 44px; background: var(--accent); clip-path: var(--cut); display: flex; flex-wrap: wrap;
+    gap: 24px; justify-content: space-between; align-items: center; }
+  .cta h4 { font: 800 clamp(22px, 2.6vw, 34px) var(--dsp); text-transform: uppercase; line-height: 1.1; }
+  .cta p { opacity: .85; margin-top: 8px; }
+  .cta .btn { background: var(--bg); }
+  .cta .btn:hover { background: #000; }
+
+  /* credits + mobile bar */
+  #credits { position: fixed; left: 40px; bottom: 74px; z-index: 45; font-size: 12px; line-height: 1.8; color: var(--muted);
+    background: var(--bg3); border: 1px solid var(--line); padding: 16px 20px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .4s; }
+  #credits.on { opacity: 1; transform: none; pointer-events: auto; }
+  #mbar { display: none; }
+
+  #cursor { position: fixed; width: 10px; height: 10px; border-radius: 50%; background: var(--fg); pointer-events: none; z-index: 200;
+    mix-blend-mode: difference; transform: translate(-50%,-50%); transition: width .3s, height .3s; left: -50px; }
+  #cursor.big { width: 56px; height: 56px; }
+  @media (hover: none) { #cursor { display: none; } }
+
+  @media (max-width: 1100px) { .tools .hide-t { display: none; } }
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    .mark { font-size: 18px; gap: 8px; } .mark i { width: 32px; height: 32px; font-size: 14px; }
+    .tools .hide-m { display: none; }
+    .ticker { top: 60px; }
+    #index { display: none; }
+    footer { left: 16px; right: 16px; bottom: 84px; }
+    footer .arrows { display: none; }
+    #progress { bottom: 68px; }
+    .slide .content { left: 16px; right: 16px; bottom: 130px; }
+    .slide .bignum { right: -4vw; top: 30%; }
+    .slide .actions .ghost { display: none; }
+    .slide .hint, .slide .glow { display: none; }
+    .slide.active .bg { animation: none; }
+    .badges span { backdrop-filter: none; }
+    body::after { display: none; }
+    .vinbg { left: 16px; right: 16px; top: 120px; font-size: 5.6vw; letter-spacing: .01em; }
+    .vinbg small { display: none; }
+    #panel .close { right: 16px; top: 12px; }
+    #panel .inner { padding: 0 16px 120px; margin-top: -80px; }
+    #panel .inner.nohero { padding-top: 80px; }
+    .contact { grid-template-columns: 1fr; gap: 40px; }
+    form .row { grid-template-columns: 1fr; }
+    .formbox { padding: 22px; }
+    .cta { padding: 28px; }
+    #credits { left: 16px; right: 16px; bottom: 120px; }
+    #mbar { display: grid; grid-template-columns: 1fr auto auto; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      background: var(--bg2); border-top: 1px solid var(--line2); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
+    #mbar .btn { justify-content: center; padding: 14px 12px; }
+    #mbar a.ic { width: 48px; display: grid; place-items: center; border: 1px solid var(--line2); font-size: 11px; font-weight: 700; }
+    #mbar a.vb { border-color: #7360F2; color: #b5a9ff; }
+  }
+  /* ---------- квіз підбору ---------- */
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #quiz { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: 16px;
+    background: rgba(9,9,10,.78); backdrop-filter: blur(6px); opacity: 0; transition: opacity .35s; }
+  #quiz.on { opacity: 1; }
+  .qbox { position: relative; width: min(560px, 100%); max-height: calc(100% - 8px); overflow-y: auto; background: var(--bg2);
+    border: 1px solid var(--line2); clip-path: var(--cut); padding: 34px 32px 28px; transform: translateY(24px); transition: transform .45s var(--ease); }
+  #quiz.on .qbox { transform: none; }
+  .qclose { position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; font-size: 18px; color: var(--muted); }
+  .qclose:hover { color: var(--fg); }
+  .qhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11px; font-weight: 600;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 44px 12px 0; }
+  .qhead b { color: var(--accent); }
+  .qprog { height: 3px; background: var(--line2); margin-bottom: 26px; }
+  .qprog i { display: block; height: 100%; width: 33%; background: var(--accent); transition: width .45s var(--ease); }
+  .qbox h3 { font: 800 clamp(22px, 4vw, 30px) var(--dsp); text-transform: uppercase; line-height: 1.1; margin-bottom: 8px; }
+  .qbox .qsub { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 22px; }
+  .qopts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .qopts button { text-align: left; border: 1px solid var(--line2); background: var(--bg3); padding: 16px 18px; font: 600 15px var(--bd);
+    display: flex; justify-content: space-between; align-items: center; transition: .2s; }
+  .qopts button::after { content: "→"; color: var(--accent); transition: translate .2s; }
+  .qopts button:hover, .qopts button.sel { border-color: var(--accent); background: rgba(222,41,41,.1); }
+  .qopts button:hover::after { translate: 4px 0; }
+  .qopts button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .qopts button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .qbox form { gap: 16px; }
+  .qnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+  .qback { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 10px 0; }
+  .qback:hover { color: var(--fg); }
+  .qtrust { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--muted); }
+  .qtrust span::before { content: "✓ "; color: var(--accent); }
+  .qnext { list-style: none; display: grid; gap: 10px; margin: 18px 0 22px; counter-reset: q; text-align: left; }
+  .qnext li { counter-increment: q; display: flex; gap: 12px; font-size: 14px; line-height: 1.5; color: #d6d6d6; }
+  .qnext li::before { content: counter(q); flex: none; width: 24px; height: 24px; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font: 700 12px var(--dsp); }
+  .qbox .msgr { justify-content: center; }
+
+  /* VIN-захоплення на першому екрані */
+  .vincap { display: flex; max-width: 560px; margin-top: 26px; border: 1px solid var(--line2); background: rgba(9,9,10,.55);
+    backdrop-filter: blur(6px); opacity: 0; transform: translateY(14px); transition: opacity .8s ease 1s, transform .8s var(--ease) 1s, border-color .3s; }
+  .slide.active .vincap { opacity: 1; transform: none; }
+  .vincap:focus-within { border-color: var(--accent); }
+  .vincap input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--fg); padding: 0 18px;
+    font: 600 15px var(--bd); letter-spacing: .04em; }
+  .vincap input::placeholder { color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .vincap .btn { clip-path: none; flex: none; }
+  .vincap-note { margin-top: 10px; font-size: 12px; color: var(--muted); opacity: 0; transition: opacity .8s ease 1.1s; }
+  .slide.active .vincap-note { opacity: 1; }
+  .slide .actions.solo { margin-top: 18px; }
+  .slide.cap .content { bottom: 11vh; }
+  .slide.cap h1 { font-size: clamp(32px, min(5.6vw, 8.4vh), 92px); margin: 14px 0 16px; }
+  .slide.cap .badges { margin-top: 16px; }
+
+  @media (max-width: 760px) {
+    .qbox { padding: 28px 18px 20px; }
+    .qopts { grid-template-columns: 1fr 1fr; }
+    .qopts button { padding: 14px; font-size: 14px; }
+    .vincap { backdrop-filter: none; }
+    .slide.cap .badges { display: none; }
+    .slide.cap .content { bottom: 128px; }
+    .vincap .btn { padding: 15px 14px; }
+    .vincap input { padding: 0 12px; font-size: 14px; }
+  }
+  @media (max-width: 370px) {
+    #mbar .btn { font-size: 10.5px; letter-spacing: .05em; padding: 14px 8px; white-space: nowrap; }
+    #mbar a.ic { width: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; animation: none !important; } }
+</style>
+</head>
+<body class="notranslate" translate="no">
+
+<div id="loader"><div class="box"><span class="mark" aria-label="FERUM"><i>Fe<sub>26</sub></i>FERUM</span></div><div class="bar"></div></div>
+
+
+<header>
+  <a href="#!/about/" class="logo"><span class="mark" aria-label="FERUM"><i>Fe<sub>26</sub></i>FERUM</span></a>
+  <nav class="tools">
+    <a href="#!/trust/open" class="hide-m hide-t">Гарантії</a>
+    <a href="#!/vin/open" class="hide-m hide-t">Де знайти VIN</a>
+    <a href="#!/contact/open" class="hide-m hide-t">Контакти</a>
+    <a href="#!/contact/open" class="phone hide-m">+38 (000) 000 00 00<small>Пн–Пт 09:00–18:00</small></a>
+    <a href="#!/contact/open" class="btn hide-m" data-quiz>Підібрати запчастину</a>
+    <button id="sound" aria-label="Звук двигуна" title="Звук двигуна"><i></i><i></i><i></i><i></i></button>
+  </nav>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="tickerText"></div></div>
+
+<main id="slides"></main>
+<nav id="index" aria-label="Розділи"></nav>
+
+<footer>
+  <button id="creditsBtn">Реквізити</button>
+  <span id="counter">01 / 01</span>
+  <div class="arrows">
+    <button id="prev" aria-label="Назад">&#8593;</button>
+    <button id="next" aria-label="Далі">&#8595;</button>
+  </div>
+</footer>
+<div id="progress"></div>
+<div id="edge"></div>
+<div id="credits">Реквізити ФОП надаємо за запитом<br>Оплата за запчастини — виключно на офіційний рахунок ФОП<br>© <span id="year"></span> FERUM · вигаданий бренд, демо для портфоліо</div>
+
+<section id="panel" aria-hidden="true">
+  <button class="close" id="closePanel">Закрити ✕</button>
+  <div id="panelBody"></div>
+</section>
+
+<div id="mbar">
+  <a href="#!/contact/open" class="btn" data-quiz>Підібрати запчастину</a>
+  <a href="#!/contact/open" class="ic" aria-label="Контакти">☎</a>
+  <a href="https://www.viber.com/" target="_blank" rel="noopener" class="ic vb" aria-label="Viber">Vb</a>
+</div>
+
+<div id="quiz" role="dialog" aria-modal="true" aria-labelledby="qTitle" hidden>
+  <div class="qbox">
+    <button type="button" class="qclose" aria-label="Закрити">✕</button>
+    <div class="qhead"><span id="qStepLbl">Крок <b>1</b> / 3</span><span>Безкоштовно</span></div>
+    <div class="qprog"><i id="qBar"></i></div>
+    <form id="qform" novalidate>
+      <section data-step="1">
+        <h3 id="qTitle">Що шукаєте?</h3>
+        <p class="qsub">Оберіть деталь — далі вкажете авто, і менеджер перевірить наявність.</p>
+        <div class="qopts" id="qParts"></div>
+      </section>
+      <section data-step="2" hidden>
+        <h3>Для якого авто?</h3>
+        <p class="qsub">З VIN-кодом підбір точний на 100%. Якщо VIN під рукою немає — достатньо марки, моделі й року.</p>
+        <div class="row">
+          <label for="q-car">Марка і модель<input id="q-car" name="car" placeholder="Марка, модель" autocomplete="off"></label>
+          <label for="q-year">Рік<input id="q-year" name="year" inputmode="numeric" maxlength="4" placeholder="2018"></label>
+        </div>
+        <label for="q-vin">VIN-код або номер запчастини <small>необов’язково</small>
+          <input id="q-vin" name="vin" maxlength="17" placeholder="XF9AB12C3DE456789" autocomplete="off"></label>
+        <div class="qnav"><button type="button" class="qback" data-back>← Назад</button><button type="button" class="btn" data-next>Далі →</button></div>
+      </section>
+      <section data-step="3" hidden>
+        <h3>Куди надіслати підбір?</h3>
+        <p class="qsub">Менеджер надішле фото, ціну й умови доставки. Без передоплати наосліп.</p>
+        <label for="q-phone">Телефон<input id="q-phone" name="phone" type="tel" inputmode="tel" placeholder="+38 (0__) ___ __ __" autocomplete="tel"></label>
+        <label for="q-name">Ім’я <small>необов’язково</small><input id="q-name" name="name" autocomplete="given-name"></label>
+        <label>Зручний зв’язок
+          <div class="chips" id="qVia"></div>
+        </label>
+        <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="note" id="qnote"></p>
+        <div class="qnav"><button type="button" class="qback" data-back>← Назад</button><button type="submit" class="btn">Отримати підбір →</button></div>
+      </section>
+      <section data-step="done" hidden></section>
+    </form>
+    <div class="qtrust"><span>Гарантія 14 днів</span><span>Огляд перед оплатою</span><span>Відправка за добу</span></div>
+  </div>
+</div>
+
+<div id="cursor"></div>
+
+<script>
+/* =====================================================================
+   КОНТЕНТ — редагуй тут. Кожен елемент = один повноекранний слайд.
+   bg: картинка ("img/engine.webp") або CSS-градієнт; pos — фокус кадру.
+   ===================================================================== */
+const SITE = {
+  email: "info@example.com",
+  phone: "+38 (000) 000 00 00",
+  tel: "+380000000000",
+  // demo: true — контакти демонстраційні, форма не відкриває пошту, лише показує «Заявку отримано»
+  demo: true,
+  hours: "Пн–Пт 09:00–18:00",
+  // Куди надсилати заявки (Netlify Function → Telegram). Якщо недоступно — відкриється пошта.
+  leadEndpoint: "/api/lead",
+  messengers: [
+    ["Viber", "https://www.viber.com/", "vb"],
+    ["Telegram", "https://telegram.org/", "tg"],
+    ["WhatsApp", "https://www.whatsapp.com/", "wa"]
+  ]
+};
+
+const TICKER = ["Двигуни", "АКПП", "МКПП", "Турбіни", "Дизельні форсунки", "ПНВТ", "Підбір за VIN", "США", "Японія", "Європа", "Гарантія 14 днів"];
+const ORIGIN = [["Походження", "США · Японія · Європа"], ["Пробіг Україною", "Без пробігу"], ["Гарантія", "14 днів"], ["Доставка", "Нова пошта, 1–3 дні"]];
+const WHY = [
+  ["Точний підбір за VIN", "Перевіряємо сумісність за VIN-кодом або номером запчастини — деталь точно під ваше авто."],
+  ["Із США, Японії та Європи", "Деталі з автомобілів без пробігу Україною: максимальний ресурс."],
+  ["Перевірені агрегати", "Тестуємо перед продажем — кожну деталь перевіряємо перед відправкою."],
+  ["Гарантія 14 днів", "На встановлення та перевірку деталі."],
+  ["Доставка по Україні", "Новою поштою за 1–3 дні, відправка того ж або наступного робочого дня."]
+];
+const TRUST = [
+  ["Огляд перед оплатою", "Оглядаєте деталь у відділенні Нової пошти перед оплатою."],
+  ["Гарантія 14 днів", "Час, щоб установити та перевірити деталь."],
+  ["Обмін і повернення", "Якщо деталь не підійшла — обміняємо або повернемо кошти."],
+  ["Відправка за добу", "Того ж або наступного робочого дня після погодження."]
+];
+const STEPS = [
+  ["Заявка", "Залишаєте заявку на сайті, телефоном або в месенджері."],
+  ["Підбір за VIN", "Менеджер перевіряє сумісність і наявність."],
+  ["Погодження", "Узгоджуємо ціну, фото деталі та доставку."],
+  ["Відправка", "Відправляємо Новою поштою того ж або наступного дня."],
+  ["Огляд і отримання", "Оглядаєте деталь у відділенні під час отримання."]
+];
+const FAQ = [
+  ["Де знайти VIN-код?", "VIN — це 17 символів. Його можна знайти у техпаспорті або в застосунку «Дія», під лобовим склом з боку водія, а також на стійці водійських дверей."],
+  ["Як дізнатися, чи підійде запчастина?", "Надішліть VIN-код або номер запчастини — менеджер перевірить сумісність. З VIN підбір точний на 100%."],
+  ["Звідки запчастини?", "З автомобілів зі США, Японії та Європи, які не мали пробігу Україною. Це дає максимальний ресурс агрегатів."],
+  ["Яка гарантія?", "14 днів на встановлення та перевірку. Якщо деталь не підійшла чи несправна — обміняємо або повернемо кошти."],
+  ["Як можна оплатити?", "Післяплата у відділенні Нової пошти, повна або часткова передплата, готівкою під час самовивозу — за домовленістю. Оплата — виключно на офіційний рахунок ФОП."],
+  ["Як швидко відправите?", "Того ж або наступного робочого дня після погодження. Доставка Новою поштою по Україні — 1–3 дні."],
+  ["Чи можна оглянути деталь перед оплатою?", "Так. Ви оглядаєте деталь у відділенні під час отримання, а перед відправкою можемо надіслати фото й відео."]
+];
+
+const SLIDES = [
+  { slug: "about", title: "Запчастини до вашого авто", kicker: "FERUM", capture: true,
+    sub: "<b>Двигуни, трансмісії, турбіни та паливна апаратура зі США, Японії та Європи.</b> Оригінальні деталі з авто без пробігу Україною.",
+    badges: ["Швидка відправка", "Гарантія 14 днів", "Доставка по всій Україні"],
+    bg: "img/garage.webp", pos: "70% 60%", more: "Чому FERUM",
+    lead: "Оригінальні деталі з автомобілів без пробігу Україною: максимальний ресурс і 100% сумісність за VIN.",
+    sections: [["Деталь точно під ваше авто", { cards: WHY }]] },
+  { slug: "engines", title: "Двигуни", kicker: "Каталог", pick: "Підібрати двигун", part: "Двигун", sub: "Бензинові та дизельні двигуни з максимальним ресурсом — підбір строго за VIN-кодом.",
+    bg: "img/engine.webp", pos: "50% 45%", more: "Детальніше", meta: ORIGIN,
+    text: "Двигуни з автомобілів із США, Японії та Європи. Кожен агрегат перевіряємо перед продажем, надсилаємо фото й відео, а під час отримання ви оглянете його у відділенні." },
+  { slug: "transmissions", title: "АКПП · МКПП", kicker: "Каталог", pick: "Підібрати коробку передач", part: "АКПП", sub: "Автоматичні та механічні коробки передач з авто без пробігу Україною.",
+    bg: "img/gearbox.webp", pos: "50% 45%", more: "Детальніше", meta: ORIGIN,
+    text: "Підберемо сумісну коробку передач за VIN або номером агрегату, перевіримо перед відправкою, а під час отримання ви оглянете її у відділенні." },
+  { slug: "turbo", title: "Турбіни", kicker: "Каталог", pick: "Підібрати турбіну", part: "Турбіна", sub: "Оригінальні турбокомпресори для бензинових і дизельних двигунів.",
+    bg: "img/turbo.webp", pos: "50% 45%", more: "Детальніше", meta: ORIGIN,
+    text: "Турбіни з перевіркою перед продажем і гарантією 14 днів. Підбір за номером турбіни або VIN-кодом авто." },
+  { slug: "injectors", title: "Форсунки · ПНВТ", kicker: "Каталог", pick: "Підібрати форсунки чи ПНВТ", part: "Форсунки", sub: "Дизельні форсунки та паливні насоси високого тиску.",
+    bg: "img/diesel.webp", pos: "50% 50%", more: "Детальніше", meta: ORIGIN,
+    text: "Паливна апаратура для дизельних двигунів. Підбір за номером запчастини або VIN-кодом, перевірка перед відправкою." },
+  { slug: "vin", title: "17 символів", kicker: "Підбір за VIN", sub: "VIN-код — точний підбір. З VIN деталь на 100% сумісна з вашим авто.",
+    bg: "radial-gradient(circle at 70% 40%, #3a0b0b, #09090A 65%)", more: "Де знайти VIN", vin: true,
+    lead: "VIN-код — унікальний номер авто з 17 символів. За ним менеджер визначає точну комплектацію та двигун.",
+    sections: [["Де знайти VIN", { cards: [["Техпаспорт або «Дія»", "Поле «E» у свідоцтві про реєстрацію."], ["Під лобовим склом", "Табличка в нижньому лівому куті з боку водія."], ["Стійка водійських дверей", "Наклейка на центральній стійці."]] }]] },
+  { slug: "how", title: "Як працюємо", kicker: "5 кроків", sub: "Без передплати наосліп: спершу підбір і погодження, потім відправка.",
+    bg: "img/check.webp", pos: "70% 40%", more: "Від заявки до деталі",
+    lead: "Без передплати наосліп: спершу підбір і погодження, потім відправка. Деталь оглядаєте під час отримання.",
+    sections: [["Від заявки до деталі", { steps: STEPS }]] },
+  { slug: "trust", title: "Гарантія 14 днів", kicker: "Оплата та гарантії", sub: "Чесно й прозоро: огляд під час отримання, обмін і повернення.",
+    bg: "img/parts.webp", pos: "50% 55%", more: "Умови",
+    lead: "Оплата за запчастини — виключно на офіційний розрахунковий рахунок ФОП.",
+    sections: [["Гарантії", { cards: TRUST }], ["Способи оплати", { cards: [["Післяплата", "У відділенні Нової пошти."], ["Передплата", "Повна або часткова."], ["Готівкою", "Під час самовивозу — за домовленістю."]] }]] },
+  { slug: "faq", title: "Часті запитання", kicker: "FAQ", sub: "Відповіді на найпоширеніші запитання.",
+    bg: "radial-gradient(circle at 60% 50%, #1c1c20, #09090A 65%)", more: "Усі запитання",
+    sections: [["Запитання", { faq: FAQ }]] },
+  { slug: "contact", title: "Надішліть VIN — підберемо точно", kicker: "Безкоштовна консультація", type: "contact",
+    sub: "Менеджер перевірить сумісність і наявність та узгодить з вами ціну й доставку.",
+    bg: "img/garage.webp", pos: "85% 70%", more: "Пройти підбір" }
+];
+
+/* ===================================================================== */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const isImg = v => !/gradient\(/.test(v);
+const MOBILE = matchMedia("(max-width: 760px)").matches;
+// на телефоні — легші версії фото з img/m/
+const src = v => MOBILE ? v.replace("img/", "img/m/") : v;
+const bgCss = v => isImg(v) ? `url('${src(v)}')` : v;
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let current = -1, busy = false;
+
+// ticker
+$("#tickerText").innerHTML = (TICKER.join("<span>/</span>") + "<span>/</span>").repeat(4);
+
+// build slides + index
+SLIDES.forEach((s, i) => {
+  const el = document.createElement("section");
+  el.className = "slide" + (s.capture ? " cap" : "");
+  const primary = s.type === "contact"
+    ? `<a class="btn" href="#!/contact/open" data-quiz>Пройти підбір →</a><a class="btn ghost" href="#!/contact/open">Усі контакти</a>`
+    : s.capture
+    ? `<a class="btn ghost" href="#!/${s.slug}/open">${s.more} →</a>`
+    : `<a class="btn" href="#!/${s.slug}/open">${s.more} →</a><a class="btn ghost" href="#!/contact/open" data-quiz="${s.part || ""}">Підібрати запчастину</a>`;
+  let d = 0;
+  const title = s.title.split(" ").map(w => `<span class="w">${[...w].map(c => `<span class="c" style="--d:${d++}">${c}</span>`).join("")}</span>`).join(" ");
+  const vin = s.vin ? `<div class="vinbg" aria-hidden="true">${[..."XF9AB12C3DE456789"].map((c, k) => `<span class="${k < 3 ? "m" : ""}" style="--d:${k}">${c}</span>`).join("")}
+      <small><b>1–3</b>виробник&nbsp;&nbsp;·&nbsp;&nbsp;<b>4–9</b>модель і двигун&nbsp;&nbsp;·&nbsp;&nbsp;<b>10–17</b>рік і серійний номер</small></div>` : "";
+  el.innerHTML = `<div class="bg" style="${isImg(s.bg) ? "" : `background-image:${s.bg};`}background-position:${s.pos || "center"}"></div>
+    <div class="shade"></div>
+    <div class="glow"></div>
+    <div class="bignum">${pad(i + 1)}</div>
+    ${vin}
+    ${i === 0 ? `<div class="hint" aria-hidden="true">Гортайте<i></i></div>` : ""}
+    <div class="content">
+      <div class="kicker"><b>${pad(i + 1)}</b>${s.kicker}</div>
+      <h1 aria-label="${s.title}">${title}</h1>
+      <p class="sub">${s.sub}</p>
+      ${s.badges ? `<div class="badges">${s.badges.map(b => `<span>${b}</span>`).join("")}</div>` : ""}
+      ${s.capture ? `<form class="vincap" data-capture novalidate><label for="cap-${i}" class="sr">VIN-код або марка авто</label><input id="cap-${i}" name="q" placeholder="VIN або марка авто" maxlength="40" autocomplete="off"><button class="btn" type="submit">Підібрати →</button></form><p class="vincap-note">Безкоштовно · гарантія 14 днів · огляд перед оплатою</p>` : ""}
+      <div class="actions${s.capture ? " solo" : ""}">${primary}</div>
+    </div>`;
+  $("#slides").appendChild(el);
+  const a = document.createElement("a");
+  a.href = `#!/${s.slug}/`;
+  a.innerHTML = `<i data-bg="${bgCss(s.bg)}" style="background-position:${s.pos || "center"}"><span>${s.kicker === "Каталог" ? s.title : s.kicker}</span></i>${pad(i + 1)}`;
+  $("#index").appendChild(a);
+});
+const slideEls = [...document.querySelectorAll(".slide")];
+
+// автопідгонка: довгі слова в заголовках не переносяться, тож зменшуємо шрифт, доки слово не влізе
+function fitText(el) {
+  el.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && size > 16) el.style.fontSize = (size -= 1) + "px";
+}
+const fitAll = () => document.querySelectorAll(".slide h1, #panel h2, .cta h4").forEach(fitText);
+fitAll();
+let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 150); });
+document.fonts?.ready.then(fitAll);
+const indexEls = [...document.querySelectorAll("#index a")];
+
+// ліниве завантаження: фон ставимо лише поточному й сусіднім слайдам
+function loadBg(i) {
+  [i, i + 1, i - 1].forEach(k => {
+    const s = SLIDES[k], bg = slideEls[k]?.querySelector(".bg");
+    if (bg && isImg(s.bg) && !bg.style.backgroundImage) bg.style.backgroundImage = bgCss(s.bg);
+  });
+}
+$("#index").addEventListener("mouseenter", () => indexEls.forEach(a => {
+  const t = a.querySelector("i"); if (t.dataset.bg) { t.style.backgroundImage = t.dataset.bg; delete t.dataset.bg; }
+}), { once: true });
+
+function go(i) {
+  if (i === current || i < 0 || i >= SLIDES.length) return;
+  loadBg(i);
+  const prev = slideEls[current], next = slideEls[i], back = current >= 0 && i < current;
+  next.classList.toggle("rev", back);
+  void next.offsetWidth; // зафіксувати стартовий clip-path перед анімацією
+  if (prev) {
+    prev.classList.remove("active"); prev.classList.add("leaving"); setTimeout(() => prev.classList.remove("leaving"), 1100);
+    // червона лінія біжить по краю відкриття
+    $("#edge").animate([{ top: back ? "100%" : "0%", opacity: 1 }, { top: back ? "0%" : "100%", opacity: 1, offset: .92 }, { top: back ? "0%" : "100%", opacity: 0 }],
+      { duration: 1100, easing: "cubic-bezier(.77,0,.18,1)" });
+  }
+  next.classList.add("active");
+  indexEls.forEach((a, k) => a.classList.toggle("on", k === i));
+  $("#counter").innerHTML = `<b>${pad(i + 1)}</b> / ${pad(SLIDES.length)}`;
+  $("#progress").style.width = ((i + 1) / SLIDES.length * 100) + "%";
+  current = i;
+  engineRev();
+}
+function step(d) {
+  if (busy || $("#panel").classList.contains("open") || quizOpen()) return;
+  const n = current + d;
+  if (n < 0 || n >= SLIDES.length) return;
+  busy = true; setTimeout(() => busy = false, 1150);
+  location.hash = `#!/${SLIDES[n].slug}/`;
+}
+
+/* ---------- panel content ---------- */
+function block(b) {
+  if (b.cards) return `<div class="cards">${b.cards.map(([t, d]) => `<div><h4>${t}</h4><p>${d}</p></div>`).join("")}</div>`;
+  if (b.steps) return `<ol class="steps">${b.steps.map(([t, d], k) => `<li><span>${pad(k + 1)}</span>${t}<p>${d}</p></li>`).join("")}</ol>`;
+  if (b.faq) return b.faq.map(([q, a], k) => `<details${k ? "" : " open"}><summary>${q}</summary><p>${a}</p></details>`).join("");
+  return "";
+}
+function leadForm(title = "Підбір запчастини", hint = "Заповніть форму — менеджер зв’яжеться з вами") {
+  return `<div class="formbox"><h4>${title}</h4><p>${hint}</p>
+    <form id="cform" novalidate>
+      <label>Що шукаєте?
+        <div class="chips">${["Двигун", "АКПП", "МКПП", "Турбіна", "Форсунки", "ПНВТ", "Інше"].map((t, k) =>
+          `<label><input type="radio" name="part" value="${t}"${k ? "" : " checked"}><span>${t}</span></label>`).join("")}</div>
+      </label>
+      <div class="row">
+        <label>Марка і модель<input name="car" placeholder="Марка, модель" required autocomplete="off"></label>
+        <label>Рік<input name="year" inputmode="numeric" maxlength="4" placeholder="2018"></label>
+      </div>
+      <label>VIN-код або номер запчастини <small>З техпаспорта або «Дії». З VIN підбір точний на 100%.</small>
+        <input name="vin" maxlength="17" placeholder="XF9AB12C3DE456789" autocomplete="off"></label>
+      <div class="row">
+        <label>Ім’я <small>необов’язково</small><input name="name" autocomplete="given-name"></label>
+        <label>Телефон<input name="phone" type="tel" inputmode="tel" placeholder="+38 (0__) ___ __ __" required autocomplete="tel"></label>
+      </div>
+      <label>Зручний зв’язок
+        <div class="chips">${["Дзвінок", "Viber", "Telegram", "WhatsApp"].map((t, k) =>
+          `<label><input type="radio" name="via" value="${t}"${k ? "" : " checked"}><span>${t}</span></label>`).join("")}</div>
+      </label>
+      <input class="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="btn">Отримати підбір →</button>
+      <p class="note" id="fnote">Заявки приймаємо цілодобово — відповідаємо в робочий час.</p>
+    </form></div>`;
+}
+function contactHtml() {
+  return `<div class="contact">
+    <dl>
+      <div><dt>Телефон · натисніть, щоб подзвонити</dt><dd><a class="big" href="tel:${SITE.tel}">${SITE.phone}</a></dd></div>
+      <div><dt>Email · запити, повернення, документи</dt><dd><a href="mailto:${SITE.email}">${SITE.email}</a></dd></div>
+      <div><dt>Графік</dt><dd>${SITE.hours}<br><small>Заявки з сайту приймаємо цілодобово — відповідаємо в робочий час</small></dd></div>
+      <div><dt>Швидкий зв’язок з менеджером</dt><dd class="msgr">${SITE.messengers.map(([n, u, c]) => `<a class="${c}" href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</dd>
+        <dd><small>Надішліть VIN і назву деталі — так підбір буде найшвидшим.</small></dd></div>
+      <div><dt>Доставка</dt><dd>Нова пошта по всій Україні, 1–3 дні.<br><small>Відправка того ж або наступного робочого дня. Самовивіз — за домовленістю.</small></dd></div>
+      <div><dt>Реквізити</dt><dd>Надаємо за запитом<br><small>Оплата — виключно на офіційний рахунок ФОП.</small></dd></div>
+    </dl>
+    ${leadForm()}</div>`;
+}
+function openPanel(s) {
+  const i = SLIDES.indexOf(s);
+  let html = "";
+  if (isImg(s.bg)) html += `<div class="hero" data-y="${(s.pos || "50% 50%").split(" ")[1]}" style="background-image:url('${src(s.bg)}');background-position:${s.pos || "center"}"></div>`;
+  html += `<div class="inner${isImg(s.bg) ? "" : " nohero"}"><div class="pnum">${pad(i + 1)} — ${s.kicker}</div><h2>${s.title}</h2>
+    <p class="lead">${s.lead || s.sub}</p>`;
+  if (s.type === "contact") html += contactHtml();
+  else {
+    if (s.meta) html += `<dl class="meta">${s.meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+    if (s.text) html += `<div class="text">${s.text}</div>`;
+    if (s.vin) html += `<h3 class="sec">Що означають символи</h3>
+      <div class="vinsample"><i>XF9</i>AB12C3<u>DE456789</u></div>
+      <div class="vinbar"><div><b>1–3</b><span>Виробник і країна</span></div><div><b>4–9</b><span>Модель, кузов, двигун</span></div><div><b>10–17</b><span>Рік, завод, серійний номер</span></div></div>`;
+    (s.sections || []).forEach(([h, b]) => html += `<h3 class="sec">${h}</h3>${block(b)}`);
+    if (s.meta || s.vin) html += `<h3 class="sec">Залиште заявку</h3>${leadForm(s.pick || "Підбір за VIN", "Менеджер перевірить сумісність і наявність та зв’яжеться з вами")}`;
+    else html += `<div class="cta"><div><h4>Надішліть VIN —<br>підберемо точно</h4><p>Безкоштовна консультація</p></div>
+      <a class="btn" href="#!/contact/open" data-quiz>Пройти підбір →</a></div>`;
+  }
+  html += `</div>`;
+  $("#panelBody").innerHTML = html;
+  if (s.meta) { const r = $(`#cform input[name=part][value="${({ engines: "Двигун", turbo: "Турбіна", injectors: "Форсунки" })[s.slug]}"]`); if (r) r.checked = true;
+    if (s.slug === "transmissions") $(`#cform input[name=part][value="АКПП"]`).checked = true; }
+  $("#panel").scrollTop = 0;
+  $("#panel").classList.add("open");
+  $("#panel").setAttribute("aria-hidden", "false");
+  bindForm();
+  revealIn($("#panelBody"));
+  $("#panelBody").querySelectorAll("h2, .cta h4").forEach(fitText);
+}
+
+/* ---------- поява блоків при прокрутці панелі ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }),
+  { root: $("#panel"), threshold: .12 });
+function revealIn(root) {
+  root.querySelectorAll(".lead, .meta > div, .text, h3.sec, .vinsample, .vinbar > div, .cards > div, .steps li, details, .contact dl > div, .formbox, .cta")
+    .forEach(el => {
+      const sib = [...el.parentElement.children].indexOf(el);
+      el.classList.add("rv"); el.style.setProperty("--i", Math.min(sib, 8)); io.observe(el);
+    });
+}
+$("#panel").addEventListener("scroll", () => {
+  const h = $("#panel .hero"); if (h) h.style.backgroundPositionY = `calc(${h.dataset.y || "50%"} + ${$("#panel").scrollTop * .35}px)`;
+}, { passive: true });
+function closePanel() { $("#panel").classList.remove("open"); $("#panel").setAttribute("aria-hidden", "true"); }
+$("#closePanel").onclick = () => { location.hash = `#!/${SLIDES[current].slug}/`; };
+
+/* ---------- заявки: спільне для форм і квізу ---------- */
+const PARTS = ["Двигун", "АКПП", "МКПП", "Турбіна", "Форсунки", "ПНВТ", "Інше"];
+const VIAS = ["Дзвінок", "Viber", "Telegram", "WhatsApp"];
+
+// аналітика: працює з GTM/GA4/Meta Pixel, якщо їх підключено; без них нічого не робить
+function track(event, params = {}) {
+  try {
+    (window.dataLayer = window.dataLayer || []).push({ event, ...params });
+    window.gtag?.("event", event, params);
+    if (window.fbq) event === "lead_submit" ? fbq("track", "Lead", params) : fbq("trackCustom", event, params);
+  } catch (_) {}
+}
+
+const phoneDigits = v => {
+  let d = String(v).replace(/\D/g, "");
+  if (d.startsWith("0")) d = "38" + d;
+  else if (d.startsWith("80")) d = "3" + d;
+  else if (d && !d.startsWith("380")) d = ("380" + d).slice(0, 12);
+  return d.slice(0, 12);
+};
+function maskPhone(input) {
+  const fmt = () => {
+    const d = phoneDigits(input.value);
+    if (!d) { input.value = ""; return; }
+    const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)];
+    input.value = "+" + p[0] + (p[1] ? ` (${p[1]}` : "") + (p[1].length === 3 ? ")" : "") + (p[2] ? " " + p[2] : "") + (p[3] ? " " + p[3] : "") + (p[4] ? " " + p[4] : "");
+  };
+  input.addEventListener("input", fmt);
+  input.addEventListener("focus", () => { if (!input.value) input.value = "+38 (0"; });
+  fmt();
+}
+const vinInput = el => el.addEventListener("input", () => { el.value = el.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""); });
+
+// чернетка заявки: якщо людина закрила вікно, введене не губиться
+const DRAFT = "ibp_lead_draft";
+const loadDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT)) || {}; } catch (_) { return {}; } };
+const saveDraft = d => { try { localStorage.setItem(DRAFT, JSON.stringify(d)); } catch (_) {} };
+const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch (_) {} };
+
+async function sendLead(d, source) {
+  const lead = { ...d, phone: "+" + phoneDigits(d.phone), source, page: location.hash || "#!/about/" };
+  let ok = false;
+  try {
+    const r = await fetch(SITE.leadEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) });
+    ok = r.ok;
+  } catch (_) {}
+  if (!ok && !SITE.demo) {
+    const body = `Що шукаю: ${lead.part}\nАвто: ${lead.car} ${lead.year || ""}\nVIN / номер: ${lead.vin || "—"}\n\n${lead.name || "—"}, ${lead.phone}\nЗв’язок: ${lead.via}`;
+    location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Підбір: " + lead.part + " — " + lead.car)}&body=${encodeURIComponent(body)}`;
+  }
+  clearDraft();
+  track("lead_submit", { part: lead.part, source, has_vin: !!lead.vin });
+}
+function thanksHtml(d) {
+  const who = d.name ? `, ${esc(d.name)}` : "";
+  const how = d.via === "Дзвінок" ? "зателефонує" : `напише у ${esc(d.via)}`;
+  return `<div class="sent"><b>Заявку отримано</b><p>Дякуємо${who}! Менеджер ${how} у робочий час (${SITE.hours}).</p>
+    <ol class="qnext"><li>Перевіримо сумісність${d.vin ? " за VIN" : ""} і наявність.</li><li>Надішлемо фото, відео й ціну.</li><li>Після погодження відправимо Новою поштою.</li></ol>
+    <p>Хочете швидше? Надішліть VIN у месенджер:</p><div class="msgr" style="margin-top:12px">${SITE.messengers.map(([n, u, c]) => `<a class="${c}" href="${u}" target="_blank" rel="noopener">${n}</a>`).join("")}</div></div>`;
+}
+
+/* ---------- форма в панелях ---------- */
+function bindForm() {
+  const f = $("#cform"); if (!f) return;
+  const fld = n => f.elements.namedItem(n);
+  vinInput(fld("vin")); maskPhone(fld("phone"));
+  f.addEventListener("focusin", () => track("lead_form_start", { form: "panel" }), { once: true });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    if (d.company) return;
+    const bad = [];
+    if (!d.car.trim()) bad.push(fld("car"));
+    if (phoneDigits(d.phone).length < 12) bad.push(fld("phone"));
+    ["car", "phone"].map(fld).forEach(x => x.style.borderColor = bad.includes(x) ? "var(--accent)" : "");
+    if (bad.length) { bad[0].focus(); $("#fnote").textContent = bad.includes(fld("phone")) && d.car.trim() ? "Вкажіть телефон повністю: +38 (0XX) XXX XX XX." : "Заповніть позначені поля."; return; }
+    const btn = f.querySelector("[type=submit]"); btn.disabled = true; btn.textContent = "Надсилаємо…";
+    await sendLead(d, "panel");
+    f.parentElement.innerHTML = thanksHtml(d);
+  };
+}
+
+/* ---------- квіз підбору (3 кроки) ---------- */
+const Q = { el: $("#quiz"), form: $("#qform"), step: 1, last: null };
+$("#qParts").innerHTML = PARTS.map(p => `<button type="button" data-part="${p}">${p}</button>`).join("");
+$("#qVia").innerHTML = VIAS.map((t, k) => `<label><input type="radio" name="via" value="${t}"${k ? "" : " checked"}><span>${t}</span></label>`).join("");
+vinInput($("#q-vin")); maskPhone($("#q-phone"));
+
+function qShow(n) {
+  Q.step = n;
+  Q.form.querySelectorAll("section").forEach(s => s.hidden = s.dataset.step !== String(n));
+  const num = n === "done" ? 3 : n;
+  $("#qStepLbl").innerHTML = n === "done" ? "Готово" : `Крок <b>${num}</b> / 3`;
+  $("#qBar").style.width = (n === "done" ? 100 : num / 3 * 100) + "%";
+  Q.el.querySelector(".qtrust").hidden = n === "done";
+  const first = Q.form.querySelector(`section[data-step="${n}"] input:not([type=radio]):not(.hp)`);
+  if (first && matchMedia("(hover: hover)").matches) setTimeout(() => first.focus(), 60);
+  if (typeof n === "number") track("lead_step", { step: n });
+}
+const qData = () => ({ ...Object.fromEntries(new FormData(Q.form)), part: Q.part || "Інше" });
+function openQuiz(preset = {}) {
+  const d = { ...loadDraft(), ...preset };
+  Q.part = d.part || Q.part;
+  ["car", "year", "vin", "phone", "name"].forEach(k => { if (d[k]) Q.form.elements.namedItem(k).value = d[k]; });
+  $("#q-phone").dispatchEvent(new Event("input"));
+  $("#qParts").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.part === Q.part));
+  Q.last = document.activeElement;
+  Q.el.hidden = false; requestAnimationFrame(() => Q.el.classList.add("on"));
+  track("lead_open", { source: preset.source || "cta", part: preset.part || "" });
+  qShow(preset.part ? 2 : 1);
+}
+function closeQuiz() {
+  Q.el.classList.remove("on"); setTimeout(() => { Q.el.hidden = true; if (Q.step === "done") { Q.form.reset(); qShow(1); } }, 300);
+  Q.last?.focus?.();
+}
+const quizOpen = () => !Q.el.hidden;
+$("#qParts").addEventListener("click", e => {
+  const b = e.target.closest("button[data-part]"); if (!b) return;
+  Q.part = b.dataset.part; saveDraft(qData());
+  $("#qParts").querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+  qShow(2);
+});
+Q.form.addEventListener("input", () => saveDraft(qData()));
+Q.form.addEventListener("click", e => {
+  if (e.target.closest("[data-back]")) qShow(Q.step - 1);
+  if (e.target.closest("[data-next]")) {
+    const car = $("#q-car"), vin = $("#q-vin");
+    if (!car.value.trim() && vin.value.length < 11) { car.style.borderColor = "var(--accent)"; car.focus(); return; }
+    car.style.borderColor = ""; qShow(3);
+  }
+});
+Q.form.addEventListener("keydown", e => {
+  if (e.key === "Enter" && Q.step === 2 && e.target.tagName === "INPUT") { e.preventDefault(); Q.form.querySelector("[data-next]").click(); }
+});
+Q.form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = qData();
+  if (d.company) return;
+  const ph = $("#q-phone");
+  if (phoneDigits(d.phone).length < 12) { ph.style.borderColor = "var(--accent)"; ph.focus(); $("#qnote").textContent = "Вкажіть телефон повністю: +38 (0XX) XXX XX XX."; return; }
+  ph.style.borderColor = ""; $("#qnote").textContent = "";
+  const btn = Q.form.querySelector("[type=submit]"); btn.disabled = true; btn.textContent = "Надсилаємо…";
+  await sendLead({ ...d, car: d.car || "(за VIN)" }, "quiz");
+  btn.disabled = false; btn.textContent = "Отримати підбір →";
+  Q.form.querySelector('section[data-step="done"]').innerHTML = thanksHtml(d);
+  qShow("done");
+});
+Q.el.addEventListener("click", e => { if (e.target === Q.el || e.target.closest(".qclose")) closeQuiz(); });
+
+// усі кнопки з data-quiz відкривають квіз (без JS ведуть на контакти)
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-quiz]"); if (!a) return;
+  e.preventDefault();
+  openQuiz({ part: a.dataset.quiz || "", source: a.closest("header") ? "header" : a.closest("#mbar") ? "mobile_bar" : "slide" });
+});
+// VIN або марка з першого екрана → квіз з уже заповненим полем
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-capture]"); if (!f) return;
+  e.preventDefault();
+  const v = f.elements.namedItem("q").value.trim();
+  const isVin = /^[A-HJ-NPR-Z0-9]{17}$/i.test(v.replace(/\s/g, ""));
+  openQuiz({ source: "hero_capture", ...(isVin ? { vin: v.replace(/\s/g, "").toUpperCase() } : v ? { car: v } : {}) });
+});
+
+/* ---------- router: #!/slug/ or #!/slug/open ---------- */
+function route() {
+  const m = location.hash.match(/^#!\/([^/]+)\/?(open)?/);
+  // #!/pidbir/ — пряме посилання на квіз (для реклами, соцмереж, QR-кодів)
+  if (m && m[1] === "pidbir") { if (current < 0) go(0); closePanel(); if (!quizOpen()) openQuiz({ source: "link" }); return; }
+  let i = m ? SLIDES.findIndex(s => s.slug === m[1]) : 0;
+  if (i < 0) i = 0;
+  go(i);
+  if (m && m[2]) openPanel(SLIDES[i]); else closePanel();
+}
+addEventListener("hashchange", route);
+
+/* ---------- input ---------- */
+addEventListener("wheel", e => { if (!$("#panel").classList.contains("open") && Math.abs(e.deltaY) > 20) step(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && quizOpen()) return closeQuiz();
+  if (quizOpen()) return;
+  if (e.key === "Escape" && $("#panel").classList.contains("open")) return $("#closePanel").click();
+  if (e.target.closest("input,textarea,select,summary")) return;
+  if (["ArrowDown", "PageDown", "ArrowRight", " "].includes(e.key)) step(1);
+  if (["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)) step(-1);
+});
+let ty = null;
+addEventListener("touchstart", e => ty = e.touches[0].clientY, { passive: true });
+addEventListener("touchend", e => { if (ty === null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 50) step(d > 0 ? 1 : -1); ty = null; });
+$("#next").onclick = () => step(1);
+$("#prev").onclick = () => step(-1);
+$("#year").textContent = new Date().getFullYear();
+$("#creditsBtn").onclick = () => $("#credits").classList.toggle("on");
+
+/* ---------- engine idle sound (synthesized; revs on slide change) ---------- */
+let ctx, gain, rpm;
+$("#sound").onclick = () => {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 380; lp.Q.value = 4; lp.connect(gain);
+    const body = ctx.createGain(); body.gain.value = .6; body.connect(lp);
+    rpm = ctx.createConstantSource(); rpm.offset.value = 1; rpm.start();
+    [[28, "sawtooth", .5], [56, "square", .18], [14, "sine", .7]].forEach(([f, t, g]) => {
+      const o = ctx.createOscillator(); o.type = t; o.frequency.value = 0;
+      const mul = ctx.createGain(); mul.gain.value = f; rpm.connect(mul).connect(o.frequency);
+      const og = ctx.createGain(); og.gain.value = g; o.connect(og).connect(body); o.start();
+    });
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 7; lg.gain.value = .25;
+    lfo.connect(lg).connect(body.gain); lfo.start();
+  }
+  const on = $("#sound").classList.toggle("on");
+  ctx.resume();
+  gain.gain.cancelScheduledValues(ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(on ? .12 : 0, ctx.currentTime + 1);
+};
+function engineRev() {
+  if (!ctx || !$("#sound").classList.contains("on")) return;
+  const t = ctx.currentTime;
+  rpm.offset.cancelScheduledValues(t);
+  rpm.offset.setValueAtTime(rpm.offset.value, t);
+  rpm.offset.linearRampToValueAtTime(2.6, t + .25);
+  rpm.offset.exponentialRampToValueAtTime(1, t + 1.6);
+}
+
+/* ---------- cursor + parallax ---------- */
+const cur = $("#cursor");
+addEventListener("mousemove", e => {
+  cur.style.left = e.clientX + "px"; cur.style.top = e.clientY + "px";
+  const bg = slideEls[current]?.querySelector(".bg"); if (!bg) return;
+  bg.style.translate = `${-(e.clientX / innerWidth - .5) * 20}px ${-(e.clientY / innerHeight - .5) * 20}px`;
+  $("#slides").style.setProperty("--mx", e.clientX + "px");
+  $("#slides").style.setProperty("--my", e.clientY + "px");
+});
+
+/* ---------- магнітні кнопки ---------- */
+if (matchMedia("(hover: hover)").matches) {
+  document.addEventListener("mousemove", e => {
+    const b = e.target.closest(".slide .btn, .arrows button, .cta .btn, #index a");
+    document.querySelectorAll(".magnet").forEach(x => { if (x !== b) { x.classList.remove("magnet"); x.style.translate = ""; } });
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.classList.add("magnet");
+    b.style.translate = `${(e.clientX - r.left - r.width / 2) * .22}px ${(e.clientY - r.top - r.height / 2) * .3}px`;
+  });
+}
+document.addEventListener("mouseover", e => cur.classList.toggle("big", !!e.target.closest("a,button,summary,.chips span")));
+
+/* ---------- loader: чекаємо лише фото першого слайда (макс. 1.2 с) ---------- */
+(function boot() {
+  route();
+  const s = SLIDES[current], bar = $("#loader .bar");
+  requestAnimationFrame(() => bar.style.width = "70%");
+  let left = false;
+  const leave = () => { if (left) return; left = true; bar.style.width = "100%"; setTimeout(() => $("#loader").classList.add("done"), 200); };
+  if (isImg(s.bg)) { const im = new Image(); im.onload = im.onerror = leave; im.src = src(s.bg); } else leave();
+  setTimeout(leave, 1200);
+})();
+</script>
+</body>
+</html>

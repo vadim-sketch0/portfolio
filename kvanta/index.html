@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KVANTA — облік для ФОП без бухгалтера</title>
+<meta name="description" content="Вигаданий продукт для портфоліо. Доходи, податковий резерв і звіти ФОП в одному місці.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#F5F7FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1726'/%3E%3Cpath d='M18 46V18h7v11l11-11h9L33 30l13 16h-9l-9-11-3 3v8z' fill='%2300B386'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Продуктова сторінка: живий дашборд у першому екрані, далі — функції, калькулятор, тарифи */
+  :root {
+    --bg: #F5F7FA; --card: #FFFFFF; --ink: #0E1726; --ink2: #475467; --line: #E3E8EF;
+    --mint: #00B386;   /* гроші надходять */
+    --mint-soft: #E3F7F0;
+    --amber: #F2A93B;  /* податковий резерв */
+    --display: "Manrope", system-ui, sans-serif;
+    --body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; text-wrap: balance; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink2);
+    background: var(--card); border: 1px solid var(--line); border-radius: 30px; padding: 6px 12px 6px 8px; }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px var(--mint-soft); }
+
+  header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(245,247,250,.85); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  header.solid { border-color: var(--line); }
+  header .wrap { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 800 20px var(--display); letter-spacing: .04em; }
+  .logo svg { width: 30px; height: 30px; }
+  nav.top { display: flex; gap: 28px; font-size: 15px; color: var(--ink2); }
+  nav.top a:hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; padding: 13px 20px; font-weight: 600; font-size: 15px;
+    background: var(--ink); color: #fff; transition: transform .25s var(--ease), box-shadow .25s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px rgba(14,23,38,.45); }
+  .btn.mint { background: var(--mint); }
+  .btn.line { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+
+  /* hero */
+  .hero { padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 8vw, 104px); }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .hero h1 { font-size: clamp(44px, 6.4vw, 84px); margin: 20px 0 18px; }
+  .hero h1 mark { background: none; color: var(--mint); }
+  .hero p { font-size: 19px; color: var(--ink2); max-width: 30em; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .hero .proof { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 30px; font-size: 14px; color: var(--ink2); }
+  .hero .proof span::before { content: "✓ "; color: var(--mint); font-weight: 700; }
+
+  /* живий дашборд */
+  .dash { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: 0 30px 60px -30px rgba(14,23,38,.25);
+    display: grid; gap: 16px; position: relative; }
+  .dash .top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .dash .lbl { font-size: 13px; color: var(--ink2); }
+  .dash .bal { font: 700 clamp(30px, 3.6vw, 42px)/1.1 var(--mono); letter-spacing: -.02em; }
+  .dash .delta { font: 500 13px var(--mono); color: var(--mint); background: var(--mint-soft); border-radius: 8px; padding: 4px 8px; white-space: nowrap; }
+  .dash canvas { width: 100%; height: 150px; display: block; }
+  .reserve { display: grid; gap: 8px; background: #FFF8EC; border: 1px solid #F8E3BF; border-radius: 14px; padding: 14px; }
+  .reserve .row { display: flex; justify-content: space-between; font-size: 14px; gap: 10px; }
+  .reserve .bar { height: 8px; border-radius: 4px; background: #F6E6C8; overflow: hidden; }
+  .reserve .bar i { display: block; height: 100%; width: 0; background: var(--amber); border-radius: 4px; transition: width .8s var(--ease); }
+  .feed { display: grid; gap: 6px; max-height: 164px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .tx { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 8px; border-radius: 12px; animation: txin .6s var(--ease); }
+  .tx:first-child { background: var(--mint-soft); }
+  @keyframes txin { from { opacity: 0; transform: translateY(-12px); } }
+  .tx .av { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font: 700 13px var(--display); color: #fff; }
+  .tx b { display: block; font-weight: 600; font-size: 14px; }
+  .tx small { color: var(--ink2); font-size: 12px; }
+  .tx .sum { font: 500 14px var(--mono); color: var(--mint); }
+  .live { position: absolute; top: -12px; right: 18px; font: 500 11px var(--mono); background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 10px; display: flex; gap: 6px; align-items: center; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  section.block { padding: clamp(64px, 9vw, 120px) 0; scroll-margin-top: 40px; }
+  .head { max-width: 760px; margin-bottom: 44px; }
+  .head h2 { font-size: clamp(36px, 4.6vw, 60px); margin: 14px 0 14px; }
+  .head p { color: var(--ink2); font-size: 18px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; display: grid; gap: 12px; align-content: start; }
+  .feat .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--mint-soft); display: grid; place-items: center; }
+  .feat .ic svg { width: 22px; height: 22px; stroke: var(--mint); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .feat h3 { font-size: 22px; letter-spacing: -.02em; }
+  .feat p { color: var(--ink2); font-size: 15px; }
+  .feat.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .cal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cal div { border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13px; color: var(--ink2); }
+  .cal div b { display: block; font: 700 18px var(--display); color: var(--ink); }
+  .cal div.due { border-color: var(--amber); background: #FFF8EC; }
+
+  /* калькулятор */
+  .calc { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; background: var(--ink); color: #fff; border-radius: 26px; overflow: hidden; }
+  .calc .in { padding: clamp(28px, 5vw, 56px); display: grid; gap: 22px; align-content: center; }
+  .calc h2 { font-size: clamp(34px, 4.2vw, 54px); }
+  .calc p { color: #A9B4C4; }
+  .calc label { font-size: 14px; color: #A9B4C4; display: grid; gap: 10px; }
+  .calc input[type=range] { width: 100%; accent-color: var(--mint); }
+  .calc .val { font: 700 34px var(--mono); color: #fff; }
+  .calc .out { background: #15223A; padding: clamp(28px, 5vw, 56px); display: grid; gap: 14px; align-content: center; }
+  .calc .line { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #24324D; padding-bottom: 12px; font-size: 15px; color: #C9D2DF; }
+  .calc .line b { font: 500 18px var(--mono); color: #fff; }
+  .calc .total b { font-size: 30px; color: var(--mint); }
+  .calc small { color: #7F8BA0; font-size: 12px; }
+
+  /* тарифи */
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+  .plan { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; display: grid; gap: 16px; align-content: start; position: relative; }
+  .plan.best { border: 2px solid var(--mint); }
+  .plan .badge { position: absolute; top: -12px; left: 24px; background: var(--mint); color: #fff; font: 600 12px var(--body); border-radius: 20px; padding: 4px 10px; }
+  .plan h3 { font-size: 22px; }
+  .plan .price { font: 800 42px var(--display); letter-spacing: -.03em; }
+  .plan .price small { font: 500 15px var(--body); color: var(--ink2); letter-spacing: 0; }
+  .plan ul { list-style: none; display: grid; gap: 10px; font-size: 15px; color: var(--ink2); }
+  .plan li::before { content: "✓"; color: var(--mint); font-weight: 700; margin-right: 10px; }
+  .plan .btn { justify-content: center; margin-top: auto; }
+
+  .cta { text-align: center; display: grid; justify-items: center; gap: 18px; }
+  .cta h2 { font-size: clamp(36px, 5vw, 64px); max-width: 14em; }
+  form.trial { display: flex; gap: 8px; width: min(480px, 100%); }
+  form.trial input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; font: inherit; background: var(--card); color: var(--ink); outline: none; }
+  form.trial input:focus { border-color: var(--mint); }
+  .ok { color: var(--mint); font-weight: 600; min-height: 1.6em; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 calc(32px + env(safe-area-inset-bottom, 0px)); color: var(--ink2); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  .rv { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .9s var(--ease); }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 920px) {
+    nav.top { display: none; }
+    .hero .wrap, .calc { grid-template-columns: 1fr; }
+    .features, .plans { grid-template-columns: 1fr; }
+    .feat.wide { grid-column: auto; grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) { form.trial { flex-direction: column; } .cal { grid-template-columns: repeat(2, 1fr); } .header-cta { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .rv { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="KVANTA, на початок">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E1726"/><path d="M18 46V18h7v11l11-11h9L33 30l13 16h-9l-9-11-3 3v8z" fill="#00B386"/></svg>KVANTA
+    </a>
+    <nav class="top"><a href="#features">Можливості</a><a href="#calc">Калькулятор</a><a href="#pricing">Тарифи</a></nav>
+    <a href="#start" class="btn header-cta">Спробувати безкоштовно</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i>Для ФОП 2 і 3 групи</span>
+      <h1>Податки рахуються <mark>самі</mark>, поки ви працюєте</h1>
+      <p>KVANTA бачить кожне надходження, одразу відкладає єдиний податок у резерв і нагадує про звіти. Без таблиць і без бухгалтера.</p>
+      <div class="ctas"><a href="#start" class="btn mint">Почати за 2 хвилини →</a><a href="#calc" class="btn line">Порахувати податок</a></div>
+      <div class="proof"><span>14 днів безкоштовно</span><span>Без картки</span><span>Експорт для податкової</span></div>
+    </div>
+
+    <div class="dash" aria-label="Демонстраційний дашборд: баланс, графік доходу, податковий резерв і останні надходження">
+      <span class="live"><i></i>демо наживо</span>
+      <div class="top">
+        <div><div class="lbl">Дохід за квартал</div><div class="bal" id="bal">0 ₴</div></div>
+        <span class="delta" id="delta">+0 ₴ сьогодні</span>
+      </div>
+      <canvas id="chart" aria-hidden="true"></canvas>
+      <div class="reserve">
+        <div class="row"><span>Податковий резерв · 5%</span><b class="num" id="res">0 ₴</b></div>
+        <div class="bar"><i id="resBar"></i></div>
+        <div class="row" style="font-size:12px;color:var(--ink2)"><span>Сплатити до 19 числа після кварталу</span><span id="resPct">0%</span></div>
+      </div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><span class="eyebrow"><i></i>Можливості</span><h2>Усе, що раніше було в таблиці, тепер працює саме</h2><p>Підключіть рахунок один раз — далі KVANTA веде облік, а ви тільки підтверджуєте.</p></div>
+    <div class="features">
+      <article class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>Книга доходів сама</h3><p>Кожне надходження потрапляє в книгу обліку з датою й призначенням платежу.</p></article>
+      <article class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div><h3>Резерв на податки</h3><p>Відсоток із кожного платежу відкладається окремо — у день сплати гроші вже є.</p></article>
+      <article class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></svg></div><h3>Ліміт доходу під контролем</h3><p>Попередимо заздалегідь, коли до річного ліміту групи залишиться 10%.</p></article>
+      <article class="feat wide rv">
+        <div><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+          <h3 style="margin-top:12px">Податковий календар</h3><p>Звіти й платежі з нагадуваннями за 5 днів. Жодних пені за забудькуватість.</p></div>
+        <div class="cal"><div>Квітень<b>19</b>податок</div><div class="due">Травень<b>9</b>декларація</div><div>Липень<b>19</b>податок</div><div>Серпень<b>9</b>декларація</div></div>
+      </article>
+      <article class="feat rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 18h4"/></svg></div><h3>Рахунки й акти</h3><p>Шаблон за хвилину, підпис і відправка клієнту з телефона.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="calc" style="padding-top:0">
+  <div class="wrap">
+    <div class="calc rv">
+      <div class="in">
+        <span class="eyebrow" style="justify-self:start"><i></i>Калькулятор</span>
+        <h2>Скільки відкласти на єдиний податок?</h2>
+        <p>Для 3 групи без ПДВ ставка — 5% від доходу. Посуньте повзунок.</p>
+        <label for="inc">Дохід за місяць<span class="val num" id="incV">60 000 ₴</span>
+          <input id="inc" type="range" min="5000" max="400000" step="5000" value="60000"></label>
+      </div>
+      <div class="out" aria-live="polite">
+        <div class="line"><span>Єдиний податок за місяць</span><b id="m1">3 000 ₴</b></div>
+        <div class="line"><span>За квартал</span><b id="m3">9 000 ₴</b></div>
+        <div class="line total"><span>За рік</span><b id="m12">36 000 ₴</b></div>
+        <small>Без урахування ЄСВ. Розрахунок орієнтовний — KVANTA рахує точно за вашими надходженнями.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><span class="eyebrow"><i></i>Тарифи</span><h2>Дешевше за одну консультацію бухгалтера</h2></div>
+    <div class="plans">
+      <div class="plan rv"><h3>Старт</h3><div class="price">0 ₴<small> / міс</small></div><ul><li>1 рахунок</li><li>Книга доходів</li><li>Податковий календар</li></ul><a href="#start" class="btn line">Почати</a></div>
+      <div class="plan best rv"><span class="badge">Обирають найчастіше</span><h3>ФОП</h3><div class="price">149 ₴<small> / міс</small></div><ul><li>До 3 рахунків</li><li>Автоматичний резерв</li><li>Рахунки й акти</li><li>Контроль ліміту</li></ul><a href="#start" class="btn mint">14 днів безкоштовно</a></div>
+      <div class="plan rv"><h3>Команда</h3><div class="price">390 ₴<small> / міс</small></div><ul><li>Без обмежень</li><li>Доступ для бухгалтера</li><li>Експорт для податкової</li><li>Пріоритетна підтримка</li></ul><a href="#start" class="btn line">Обрати</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="block cta" id="start" style="padding-top:0">
+  <div class="wrap cta rv">
+    <h2>Спробуйте 14 днів — без картки й зобов’язань</h2>
+    <form class="trial" id="trial" novalidate><label for="em" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label><input id="em" type="email" placeholder="ваш@email.com" autocomplete="email"><button class="btn mint" type="submit">Створити акаунт</button></form>
+    <p class="ok" id="ok" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>KVANTA — вигаданий продукт. Концепт для портфоліо, не фінансова порада.</span><span class="num">© 2026</span></div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const uah = n => Math.round(n).toLocaleString("uk-UA").replace(/,/g, " ") + " ₴";
+
+/* ---------- живий дашборд (демо-дані) ---------- */
+const PAYERS = [["Студія «Обрій»", "дизайн логотипа", "#6C7BFF"], ["Клієнт з Польщі", "переклад, 12 стор.", "#F2A93B"], ["Кав’ярня «Ранок»", "фото для меню", "#00B386"],
+  ["Агенція «Вектор»", "верстка лендингу", "#E5537A"], ["Онлайн-школа", "відеомонтаж", "#3BA7F2"], ["ТОВ «Приклад»", "консультація", "#8A63D2"]];
+let total = 184200, today = 0, series = [];
+for (let i = 0, v = 120000; i < 30; i++) { v += 1500 + Math.sin(i / 3) * 1800 + (i % 5 === 0 ? 4200 : 0); series.push(v); }
+{ const k = total / series[series.length - 1]; series = series.map(v => v * k); }
+
+const cv = $("#chart"), ctx = cv.getContext("2d");
+function draw(progress = 1) {
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const min = Math.min(...series) * .96, max = Math.max(...series) * 1.02;
+  const n = Math.max(2, Math.floor(series.length * progress));
+  const X = i => i / (series.length - 1) * (w - 8) + 4, Y = v => h - 8 - (v - min) / (max - min) * (h - 20);
+  ctx.strokeStyle = "#E3E8EF"; ctx.lineWidth = 1;
+  for (let g = 1; g < 4; g++) { ctx.beginPath(); ctx.moveTo(0, h / 4 * g); ctx.lineTo(w, h / 4 * g); ctx.stroke(); }
+  const grad = ctx.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, "rgba(0,179,134,.22)"); grad.addColorStop(1, "rgba(0,179,134,0)");
+  ctx.beginPath(); ctx.moveTo(X(0), Y(series[0]));
+  for (let i = 1; i < n; i++) { const xc = (X(i - 1) + X(i)) / 2; ctx.bezierCurveTo(xc, Y(series[i - 1]), xc, Y(series[i]), X(i), Y(series[i])); }
+  ctx.strokeStyle = "#00B386"; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.lineTo(X(n - 1), h); ctx.lineTo(X(0), h); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath(); ctx.arc(X(n - 1), Y(series[n - 1]), 5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+}
+function count(el, to, from, dur = 900) {
+  const t0 = performance.now();
+  const f = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = uah(from + (to - from) * e); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function setReserve() {
+  const r = total * .05, paid = 0, pct = Math.min(100, Math.round(r / 12000 * 100));
+  count($("#res"), r, parseFloat($("#res").dataset.v || 0)); $("#res").dataset.v = r;
+  $("#resBar").style.width = pct + "%"; $("#resPct").textContent = pct + "% від прогнозу";
+}
+function addTx(i, animate = true) {
+  const [name, what, color] = PAYERS[i % PAYERS.length], sum = [4500, 12800, 2400, 18000, 6300, 9750][i % 6];
+  const el = document.createElement("div"); el.className = "tx";
+  el.innerHTML = `<span class="av" style="background:${color}">${name.replace(/[«»]/g, "").trim()[0]}</span><span><b>${name}</b><small>${what} · щойно</small></span><span class="sum">+${uah(sum)}</span>`;
+  if (!animate) el.style.animation = "none";
+  $("#feed").prepend(el);
+  [...$("#feed").children].slice(4).forEach(x => x.remove());
+  return sum;
+}
+[3, 2, 1].forEach(i => addTx(i, false));
+// старт: лічильник і графік «вимальовуються»
+count($("#bal"), total, 0, 1400); setReserve();
+let p0 = performance.now();
+(function grow(t) { const p = Math.min(1, (t - p0) / 1400); draw(.15 + .85 * p); if (p < 1) requestAnimationFrame(grow); })(p0);
+addEventListener("resize", () => draw());
+// нове надходження кожні 3.2 с
+let k = 4;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce) setInterval(() => {
+  if (document.hidden) return;
+  const sum = addTx(k++);
+  const from = total; total += sum; today += sum;
+  series.push(total); series.shift(); draw();
+  count($("#bal"), total, from); $("#delta").textContent = "+" + uah(today) + " сьогодні";
+  setReserve();
+}, 3200);
+
+/* ---------- калькулятор ---------- */
+function calc() {
+  const v = +$("#inc").value, t = v * .05;
+  $("#incV").textContent = uah(v);
+  $("#m1").textContent = uah(t); $("#m3").textContent = uah(t * 3); $("#m12").textContent = uah(t * 12);
+}
+$("#inc").addEventListener("input", calc); calc();
+
+/* ---------- демо-реєстрація ---------- */
+$("#trial").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#em").value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { $("#ok").style.color = "#E5537A"; $("#ok").textContent = "Перевірте email: схоже, в ньому помилка."; $("#em").focus(); return; }
+  $("#ok").style.color = ""; $("#ok").textContent = "Акаунт створено! Лист із підтвердженням уже в дорозі. (Демо: дані нікуди не надсилаються.)";
+  e.target.reset();
+});
+
+addEventListener("scroll", () => $("#top").classList.toggle("solid", scrollY > 8), { passive: true });
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold: .12 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
