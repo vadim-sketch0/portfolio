@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>КОЛІР — генератор постерів</title>
+<meta name="description" content="Вигаданий інструмент для портфоліо. Постер із вашого тексту: палітри OKLCH, чотири стилі, експорт у PNG.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#E9E8E4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='24' cy='26' r='16' fill='%23FF5A5F'/%3E%3Ccircle cx='40' cy='26' r='16' fill='%233D7BFF' fill-opacity='.85'/%3E%3Ccircle cx='32' cy='40' r='16' fill='%23FFC93D' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800;900&family=Alumni+Sans:wght@800;900&family=Yeseva+One&family=Prosto+One&family=Comfortaa:wght@700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Студія: панель ліворуч, полотно праворуч; акцент інтерфейсу береться з поточної палітри */
+  :root { --bg: #E9E8E4; --panel: #F6F5F2; --ink: #16161A; --mute: #7A7873; --line: #D8D6D0; --acc: #FF5A5F;
+    --ui: "Exo 2", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font: 500 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .mono { font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  .app { display: grid; grid-template-columns: 360px 1fr; min-height: 100svh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100svh; overflow-y: auto; }
+  .logo { font: 900 28px var(--ui); letter-spacing: .06em; display: flex; align-items: center; gap: 10px; }
+  .logo i { display: flex; } .logo i b { width: 16px; height: 16px; border-radius: 50%; margin-left: -6px; border: 2px solid var(--panel); transition: background .4s; }
+  .grp { display: grid; gap: 8px; }
+  input[type=text] { width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: 600 16px var(--ui); outline: none; }
+  input[type=text]:focus { border-color: var(--ink); }
+  .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px; font-weight: 600; font-size: 14px; transition: .2s; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .fonts button { font-size: 18px; padding: 8px; }
+  .pal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .pal button { aspect-ratio: 1; border-radius: 12px; position: relative; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+  .pal button span { font: 500 9px var(--mono); background: rgba(255,255,255,.85); border-radius: 4px; padding: 1px 3px; color: #16161A; opacity: 0; transition: opacity .2s; }
+  .pal button:hover span, .pal button:focus-visible span { opacity: 1; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .btn { border-radius: 12px; padding: 14px; font-weight: 800; display: flex; justify-content: center; align-items: center; gap: 8px; transition: transform .2s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn.acc { background: var(--acc); color: #fff; transition: background .4s, transform .2s; }
+  kbd { font: 500 10px var(--mono); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .7; }
+  main { display: grid; grid-template-rows: auto 1fr auto; gap: 16px; padding: 22px clamp(16px, 3vw, 40px); min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .stage { display: grid; place-items: center; min-height: 0; }
+  #poster { height: min(calc(100svh - 190px), 900px); max-width: 100%; aspect-ratio: 3/4; border-radius: 6px; box-shadow: 0 40px 80px -30px rgba(22,22,26,.45), 0 0 0 1px rgba(0,0,0,.05); background: #fff; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  #poster.pop { transform: scale(.985); }
+  .hist { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .hist button { flex: none; width: 66px; aspect-ratio: 3/4; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: transform .2s; }
+  .hist button:hover { transform: translateY(-3px); }
+  .hist img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 30px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .3s; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  footer { color: var(--mute); font-size: 12px; }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    main { order: -1; padding-bottom: 0; }
+    #poster { height: auto; width: min(100%, 520px); }
+    aside { border-right: 0; border-top: 1px solid var(--line); position: static; height: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="Налаштування постера">
+    <div class="logo"><i id="dots"><b></b><b></b><b></b></i>КОЛІР</div>
+    <div class="grp"><label class="mono" for="t1">Заголовок</label><input type="text" id="t1" value="Літо в місті" maxlength="40"></div>
+    <div class="grp"><label class="mono" for="t2">Підпис</label><input type="text" id="t2" value="Виставка · 12.07 — 30.08 · Київ" maxlength="60"></div>
+    <div class="grp"><span class="mono">Стиль</span><div class="seg" id="styles"></div></div>
+    <div class="grp"><span class="mono">Гармонія</span><div class="seg" id="harm"></div></div>
+    <div class="grp"><span class="mono">Шрифт</span><div class="seg fonts" id="fonts"></div></div>
+    <div class="grp"><span class="mono">Палітра · натисніть, щоб скопіювати</span><div class="pal" id="pal"></div></div>
+    <div class="acts"><button class="btn dark" id="shuffle">Перемішати <kbd>пробіл</kbd></button><button class="btn acc" id="dl">Завантажити PNG</button></div>
+  </aside>
+  <main>
+    <div class="top"><span class="mono" id="meta">—</span><span class="mono">Постер 3:4 · 1500 × 2000 px</span></div>
+    <div class="stage"><canvas id="poster" width="1500" height="2000" aria-label="Згенерований постер"></canvas></div>
+    <div><span class="mono">Історія</span><div class="hist" id="hist"></div></div>
+    <footer>КОЛІР — вигаданий інструмент. Концепт для портфоліо.</footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const C = $("#poster"), x = C.getContext("2d"), W = C.width, H = C.height;
+
+/* ---------- випадковість із зерном ---------- */
+let seed = Date.now() % 100000;
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+let R;
+
+/* ---------- OKLCH → sRGB ---------- */
+function oklch(L, Cc, h) {
+  const a = Cc * Math.cos(h * Math.PI / 180), b = Cc * Math.sin(h * Math.PI / 180);
+  const l_ = L + .3963377774 * a + .2158037573 * b, m_ = L - .1055613458 * a - .0638541728 * b, s_ = L - .0894841775 * a - 1.291485548 * b;
+  const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3;
+  const lin = [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
+  const g = v => { v = Math.max(0, Math.min(1, v)); return Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)); };
+  return "#" + lin.map(g).map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+const HARM = { "Аналогова": [0, 30, -30, 60], "Комплементарна": [0, 180, 20, 200], "Тріада": [0, 120, 240, 60], "Монохром": [0, 0, 0, 0] };
+let harm = "Комплементарна", style = "Швейцарський", font = "Alumni Sans";
+function palette() {
+  const h = R() * 360, off = HARM[harm], dark = R() < .45;
+  const bg = dark ? oklch(.2 + R() * .06, .03 + R() * .03, h + 20) : oklch(.93 + R() * .04, .02 + R() * .03, h + 40);
+  const fg = dark ? oklch(.95, .02, h) : oklch(.2, .03, h);
+  const acc = off.map((o, i) => harm === "Монохром" ? oklch(.45 + i * .14, .16 - i * .02, h) : oklch(.62 + (i % 2) * .12, .17 + R() * .06, h + o));
+  return { bg, fg, a: acc, dark };
+}
+let P;
+
+/* ---------- стилі ---------- */
+const STYLES = {
+  "Швейцарський"() {
+    x.fillStyle = P.bg; x.fillRect(0, 0, W, H);
+    const cols = 6, cw = W / cols;
+    for (let i = 0; i < 9; i++) { const c = P.a[i % 4], cx = Math.floor(R() * cols) * cw + cw / 2, cy = 150 + Math.floor(R() * 8) * cw * .8, r = cw * (.4 + R() * 1.6);
+      x.fillStyle = c; x.globalAlpha = .92; if (R() < .55) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); } else x.fillRect(cx - r, cy - r * .5, r * 2, r); }
+    x.globalAlpha = 1; x.strokeStyle = P.fg; x.lineWidth = 3; for (let i = 1; i < cols; i++) { x.globalAlpha = .12; x.beginPath(); x.moveTo(i * cw, 0); x.lineTo(i * cw, H); x.stroke(); } x.globalAlpha = 1;
+    title(80, H - 330, W - 160, "left");
+  },
+  "Плями"() {
+    x.fillStyle = P.bg; x.fillRect(0, 0, W, H); x.filter = "blur(90px)";
+    for (let i = 0; i < 7; i++) { x.fillStyle = P.a[i % 4]; x.beginPath(); x.arc(R() * W, R() * H * .8, 220 + R() * 420, 0, 7); x.fill(); }
+    x.filter = "none"; grain(.09); title(W / 2, H * .55, W - 180, "center");
+  },
+  "Смуги"() {
+    x.fillStyle = P.bg; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); x.rotate((R() - .5) * .9);
+    let y = -H; while (y < H) { const h = 30 + R() * 160; x.fillStyle = P.a[Math.floor(R() * 4)]; x.fillRect(-W * 1.2, y, W * 2.4, h); y += h + 10 + R() * 60; }
+    x.restore(); x.fillStyle = P.bg; x.fillRect(60, H - 1020, W - 120, 960); title(110, H - 380, W - 220, "left");
+  },
+  "Растр"() {
+    x.fillStyle = P.bg; x.fillRect(0, 0, W, H); const step = 38, cx = W * (.3 + R() * .4), cy = H * (.25 + R() * .3), c1 = P.a[0], c2 = P.a[1];
+    for (let j = 0; j < H / step + 1; j++) for (let i = 0; i < W / step + 1; i++) {
+      const px = i * step + (j % 2) * step / 2, py = j * step, d = Math.hypot(px - cx, py - cy) / (W * .9), r = Math.max(0, (1 - d) * step * .62 + Math.sin(px * .01 + py * .007) * 3);
+      x.fillStyle = d < .45 ? c1 : c2; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
+    title(80, H - 330, W - 160, "left");
+  }
+};
+function grain(a) { const n = 9000; x.fillStyle = P.dark ? "#fff" : "#000"; x.globalAlpha = a; for (let i = 0; i < n; i++) x.fillRect(R() * W, R() * H, 2, 2); x.globalAlpha = 1; }
+const FONTS = { "Alumni Sans": ["900", 1.25], "Yeseva One": ["400", .8], "Prosto One": ["400", .78], "Exo 2": ["900", .85], "Comfortaa": ["700", .82] };
+function title(tx, ty, maxW, align) {
+  const t1 = ($("#t1").value || "Без назви").toUpperCase(), [wgt, k] = FONTS[font];
+  const words = t1.split(" "); let size = 420 * k;
+  x.textAlign = align; x.textBaseline = "alphabetic";
+  const lines = () => { const out = []; let cur = ""; x.font = `${wgt} ${size}px "${font}"`; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }); out.push(cur); return out; };
+  let L = lines(); while ((L.length > 3 || L.some(l => x.measureText(l).width > maxW)) && size > 60) { size -= 8; L = lines(); }
+  const lh = size * .92, startY = align === "center" ? ty - (L.length - 1) * lh / 2 : ty - (L.length - 1) * lh;
+  x.fillStyle = P.fg; L.forEach((l, i) => x.fillText(l, tx, startY + i * lh));
+  x.font = `600 44px "Exo 2"`; x.fillStyle = P.fg; x.globalAlpha = .85; x.fillText($("#t2").value, tx, startY + (L.length - 1) * lh + 110); x.globalAlpha = 1;
+  x.textAlign = "right"; x.font = `500 28px "JetBrains Mono"`; x.globalAlpha = .6; x.fillText(`КОЛІР · №${seed}`, W - 60, 90); x.globalAlpha = 1;
+}
+
+/* ---------- рендер, панель, історія ---------- */
+function render(newPalette = false) {
+  R = mulberry(seed); if (newPalette || !P) P = palette(); else palette();
+  STYLES[style]();
+  $("#pal").innerHTML = [P.bg, P.fg, ...P.a].map(c => `<button style="background:${c}" data-c="${c}" aria-label="Скопіювати ${c}"><span>${c}</span></button>`).join("");
+  document.documentElement.style.setProperty("--acc", P.a[0]);
+  [...$("#dots").children].forEach((b, i) => b.style.background = P.a[i]);
+  $("#meta").textContent = `${style} · ${harm} · ${font} · зерно ${seed}`;
+  C.classList.remove("pop"); void C.offsetWidth; C.classList.add("pop"); setTimeout(() => C.classList.remove("pop"), 200);
+}
+const HIST = [];
+function remember() { const s = { seed, style, harm, font, t1: $("#t1").value, t2: $("#t2").value, img: C.toDataURL("image/jpeg", .5) };
+  HIST.unshift(s); HIST.length = Math.min(HIST.length, 10);
+  $("#hist").innerHTML = HIST.map((h, i) => `<button data-i="${i}" aria-label="Відновити постер ${h.seed}"><img src="${h.img}" alt=""></button>`).join(""); }
+function seg(id, list, get, set) {
+  $(id).innerHTML = list.map(v => `<button aria-pressed="${v === get()}" data-v="${v}" ${id === "#fonts" ? `style="font-family:'${v}'"` : ""}>${id === "#fonts" ? "Аа" : v}</button>`).join("");
+  $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; set(b.dataset.v); $(id).querySelectorAll("button").forEach(z => z.setAttribute("aria-pressed", z === b)); render(); remember(); });
+}
+seg("#styles", Object.keys(STYLES), () => style, v => style = v);
+seg("#harm", Object.keys(HARM), () => harm, v => { harm = v; P = null; });
+seg("#fonts", Object.keys(FONTS), () => font, v => font = v);
+$("#fonts").querySelectorAll("button").forEach(b => b.title = b.dataset.v);
+const shuffle = () => { seed = Math.floor(Math.random() * 100000); render(true); remember(); };
+$("#shuffle").onclick = shuffle;
+addEventListener("keydown", e => { if (e.code === "Space" && !e.target.closest("input")) { e.preventDefault(); shuffle(); } });
+let tt; ["#t1", "#t2"].forEach(s => $(s).addEventListener("input", () => { render(); clearTimeout(tt); tt = setTimeout(remember, 800); }));
+$("#hist").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const h = HIST[+b.dataset.i];
+  seed = h.seed; style = h.style; harm = h.harm; font = h.font; $("#t1").value = h.t1; $("#t2").value = h.t2;
+  [["#styles", style], ["#harm", harm], ["#fonts", font]].forEach(([id, v]) => $(id).querySelectorAll("button").forEach(z => z.setAttribute("aria-pressed", z.dataset.v === v)));
+  P = null; render(); });
+const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); };
+$("#pal").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; navigator.clipboard?.writeText(b.dataset.c).then(() => toast(`${b.dataset.c} скопійовано`), () => toast(b.dataset.c)); });
+$("#dl").onclick = () => C.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `kolir-${seed}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast("Постер збережено"); }, "image/png");
+
+Promise.all(Object.keys(FONTS).map(f => document.fonts.load(`${FONTS[f][0]} 80px "${f}"`)).concat(document.fonts.load('600 40px "Exo 2"'), document.fonts.load('500 20px "JetBrains Mono"')))
+  .catch(() => {}).then(() => { render(true); remember(); });
+// якщо шрифт довантажився пізніше — перемальовуємо з ним
+document.fonts.addEventListener("loadingdone", () => P && render());
+</script>
+</body>
+</html>
