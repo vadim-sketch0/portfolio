@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Оформлення замовлення — ЗЕРНО</title>
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#15100C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2315100C'/%3E%3Cpath d='M32 10c-10 6-14 16-12 26s10 18 12 18c2 0 10-8 12-18S42 16 32 10Z' fill='%23C8925A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,600;1,600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #15100C; --bg2: #1E1712; --paper: #F1E9DF; --mute: #A8998A; --crema: #C8925A; --green: #8FA37B; --line: rgba(241,233,223,.12);
+    --serif: "Cormorant", Georgia, serif; --sans: "Onest", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --ease: cubic-bezier(.2,.7,.1,1); color-scheme: dark; }
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { background: var(--bg); color: var(--paper); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--crema); outline-offset: 3px; }
+  .wrap { width: min(1140px, 100%); margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  header .wrap { height: 72px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+  .logo { font: italic 600 28px var(--serif); }
+  h1 { font: italic 600 clamp(48px, 7vw, 88px)/.95 var(--serif); margin: 36px 0 24px; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; padding-bottom: 100px; }
+  .steps { display: flex; gap: 8px; margin-bottom: 24px; }
+  .steps span { flex: 1; display: grid; gap: 6px; }
+  .steps span i { height: 3px; border-radius: 2px; background: var(--line); }
+  .steps span.on i { background: var(--crema); }
+  .steps span.on { color: var(--paper); }
+  form section { display: grid; gap: 16px; }
+  form section[hidden] { display: none; }
+  h2 { font: 600 32px var(--serif); }
+  label { display: grid; gap: 6px; font-size: 14px; color: #dccfc1; }
+  label small { color: var(--mute); }
+  input, select { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; color: var(--paper); font: inherit; outline: none; width: 100%; transition: border-color .2s; }
+  input:focus, select:focus { border-color: var(--crema); }
+  input.bad { border-color: #e0715a; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opts { display: grid; gap: 8px; }
+  .opts label { grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; transition: border-color .2s; }
+  .opts label:has(input:checked) { border-color: var(--crema); background: rgba(200,146,90,.08); }
+  .opts input { width: 18px; height: 18px; accent-color: var(--crema); padding: 0; }
+  .opts b { display: block; color: var(--paper); font-weight: 600; }
+  .opts .p { font: 500 13px var(--mono); color: var(--mute); }
+  .sug { position: relative; }
+  .sug ul { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; list-style: none; z-index: 3; overflow: hidden; }
+  .sug li { padding: 10px 16px; cursor: pointer; }
+  .sug li:hover, .sug li[aria-selected="true"] { background: rgba(200,146,90,.15); }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+  .btn { border-radius: 40px; padding: 15px 28px; font-weight: 600; background: var(--crema); color: var(--bg); transition: transform .3s var(--ease); }
+  .btn:hover { transform: translateY(-2px); }
+  .back { color: var(--mute); }
+  .err { color: #e0715a; font-size: 14px; min-height: 1.4em; }
+  aside { position: sticky; top: 24px; background: var(--bg2); border: 1px solid var(--line); border-radius: 22px; padding: 24px; display: grid; gap: 14px; }
+  aside ul { list-style: none; display: grid; gap: 12px; }
+  aside li { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; }
+  aside li .im { width: 52px; height: 52px; border-radius: 10px; background: center / cover; position: relative; }
+  aside li .im i { position: absolute; top: -6px; right: -6px; background: var(--paper); color: var(--bg); font: 600 11px var(--mono); font-style: normal; border-radius: 10px; padding: 1px 6px; }
+  aside li b { font: 600 20px var(--serif); display: block; }
+  aside li small { color: var(--mute); font-size: 13px; }
+  aside .ln { display: flex; justify-content: space-between; color: #dccfc1; }
+  aside .tot { border-top: 1px solid var(--line); padding-top: 14px; }
+  aside .tot b { font: 600 34px var(--serif); color: var(--paper); }
+  .done { text-align: center; padding: 60px 0 120px; display: grid; justify-items: center; gap: 16px; }
+  .done .ok { width: 84px; height: 84px; border-radius: 50%; background: var(--green); display: grid; place-items: center; font-size: 38px; color: var(--bg); animation: pop .6s var(--ease); }
+  @keyframes pop { from { transform: scale(0); } }
+  .tl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 20px; width: min(760px, 100%); text-align: left; }
+  .tl div { background: var(--bg); padding: 16px; font-size: 14px; color: #dccfc1; }
+  .tl div.now { background: rgba(143,163,123,.15); }
+  .tl b { display: block; font: 600 20px var(--serif); color: var(--paper); }
+  .empty { padding: 80px 0; text-align: center; color: var(--mute); }
+  @media (max-width: 860px) { .grid, .row { grid-template-columns: 1fr; } aside { position: static; order: -1; } .tl { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html" class="logo">Зерно</a><span class="mono">Захищене оформлення · демо</span></div></header>
+<main class="wrap" id="main">
+  <h1>Оформлення</h1>
+  <div class="grid">
+    <div>
+      <div class="steps mono" id="steps"><span class="on"><i></i>1 · Контакти</span><span><i></i>2 · Доставка</span><span><i></i>3 · Оплата</span></div>
+      <form id="f" novalidate>
+        <section data-s="1">
+          <h2>Хто отримає?</h2>
+          <div class="row"><label for="fn">Ім’я<input id="fn" name="fn" autocomplete="given-name"></label><label for="ln">Прізвище<input id="ln" name="ln" autocomplete="family-name"></label></div>
+          <label for="ph">Телефон <small>для SMS про відправку</small><input id="ph" name="ph" type="tel" inputmode="tel" placeholder="+38 (0__) ___ __ __" autocomplete="tel"></label>
+          <label for="em">Email <small>необов’язково — для чека</small><input id="em" name="em" type="email" autocomplete="email"></label>
+        </section>
+        <section data-s="2" hidden>
+          <h2>Куди доставити?</h2>
+          <label for="city" class="sug">Місто<input id="city" name="city" autocomplete="off" placeholder="Почніть вводити" role="combobox" aria-expanded="false" aria-controls="cityList"><ul id="cityList" role="listbox" hidden></ul></label>
+          <div class="opts" role="radiogroup" aria-label="Спосіб доставки">
+            <label><input type="radio" name="dl" value="branch" checked><span><b>Відділення Нової пошти</b><span class="p">1–2 дні</span></span><span class="p" data-cost="branch"></span></label>
+            <label><input type="radio" name="dl" value="locker"><span><b>Поштомат</b><span class="p">1–2 дні, до 30 кг</span></span><span class="p" data-cost="locker"></span></label>
+            <label><input type="radio" name="dl" value="courier"><span><b>Кур’єр додому</b><span class="p">наступного дня</span></span><span class="p" data-cost="courier"></span></label>
+          </div>
+          <label for="wh" id="whL">Відділення<select id="wh" name="wh"></select></label>
+          <label for="addr" id="addrL" hidden>Адреса<input id="addr" name="addr" placeholder="Вулиця, будинок, квартира" autocomplete="street-address"></label>
+        </section>
+        <section data-s="3" hidden>
+          <h2>Як оплатити?</h2>
+          <div class="opts" role="radiogroup" aria-label="Спосіб оплати">
+            <label><input type="radio" name="pay" value="cod" checked><span><b>При отриманні</b><span class="p">готівкою або карткою у відділенні</span></span><span class="p">+20 ₴ комісії НП</span></label>
+            <label><input type="radio" name="pay" value="online"><span><b>Онлайн на сторінці банку</b><span class="p">після підтвердження вас буде переадресовано</span></span><span class="p">без комісії</span></label>
+          </div>
+          <label style="grid-template-columns:auto 1fr;align-items:center;gap:10px"><input type="checkbox" id="nocall" style="width:18px;height:18px;accent-color:var(--crema)"> Не телефонувати для підтвердження</label>
+        </section>
+        <p class="err" id="err" aria-live="polite"></p>
+        <div class="nav"><button type="button" class="back" id="back" hidden>← Назад</button><button type="submit" class="btn" id="next">Далі →</button></div>
+      </form>
+    </div>
+    <aside aria-label="Ваше замовлення"><span class="mono">Ваше замовлення</span><ul id="items"></ul>
+      <div class="ln"><span>Кава</span><span id="sub"></span></div><div class="ln"><span>Доставка</span><span id="ship"></span></div><div class="ln" id="codL" hidden><span>Комісія НП</span><span>20 ₴</span></div>
+      <div class="ln tot"><span>Разом</span><b id="total"></b></div></aside>
+  </div>
+</main>
+<script src="shop.js"></script>
+<script>
+const $ = s => document.querySelector(s), f = $("#f");
+const cart = ZERNO.get();
+if (!cart.length) $("#main").innerHTML = `<div class="empty"><h1>Кошик порожній</h1><p>Оберіть каву на <a href="index.html#coffee" style="color:var(--crema)">головній</a>.</p></div>`;
+const CITIES = ["Київ", "Львів", "Одеса", "Харків", "Дніпро", "Вінниця", "Запоріжжя", "Івано-Франківськ", "Тернопіль", "Ужгород", "Чернігів", "Полтава", "Житомир", "Рівне", "Луцьк", "Черкаси", "Суми", "Миколаїв", "Херсон", "Кропивницький", "Хмельницький", "Чернівці", "Біла Церква", "Ірпінь", "Бровари"];
+const COST = { branch: 70, locker: 60, courier: 120 };
+let step = 1;
+const sub = ZERNO.total(cart), free = sub >= ZERNO.FREE;
+function totals() {
+  const dl = f.dl?.value || "branch", ship = free && dl !== "courier" ? 0 : COST[dl], cod = f.pay?.value === "cod" && step === 3 ? 20 : 0;
+  $("#sub").textContent = ZERNO.uah(sub); $("#ship").textContent = ship ? ZERNO.uah(ship) : "безкоштовно"; $("#codL").hidden = !cod;
+  $("#total").textContent = ZERNO.uah(sub + ship + cod);
+  document.querySelectorAll("[data-cost]").forEach(el => { const k = el.dataset.cost; el.textContent = free && k !== "courier" ? "0 ₴" : COST[k] + " ₴"; });
+}
+if (cart.length) {
+  $("#items").innerHTML = cart.map(x => { const k = ZERNO.byId(x.id); return `<li><span class="im" style="background-image:url('${k.img}')"><i>${x.qty}</i></span><span><b>${k.name}</b><small>${ZERNO.wLabel(x.w)} · ${x.grind.toLowerCase()}</small></span><span>${ZERNO.uah(ZERNO.priceOf(k, x.w) * x.qty)}</span></li>`; }).join("");
+  totals();
+  // відділення для обраного міста (демо-список)
+  const fillWh = () => { const n = f.dl.value === "locker" ? "Поштомат" : "Відділення"; $("#wh").innerHTML = Array.from({ length: 8 }, (_, i) => `<option>${n} №${(i * 7 + 3) % 40 + 1}: вул. ${["Шевченка", "Франка", "Лесі Українки", "Сагайдачного", "Грушевського", "Вишнева", "Садова", "Центральна"][i]}, ${i * 3 + 5}</option>`).join(""); };
+  fillWh();
+  f.addEventListener("change", e => {
+    if (e.target.name === "dl") { const c = f.dl.value === "courier"; $("#whL").hidden = c; $("#addrL").hidden = !c; $("#whL").firstChild.textContent = f.dl.value === "locker" ? "Поштомат" : "Відділення"; fillWh(); }
+    totals();
+  });
+  // підказки міст
+  const city = $("#city"), list = $("#cityList"); let sel = -1;
+  const show = () => { const q = city.value.trim().toLowerCase(), r = q ? CITIES.filter(c => c.toLowerCase().startsWith(q)).slice(0, 6) : [];
+    list.innerHTML = r.map((c, i) => `<li role="option" aria-selected="${i === sel}">${c}</li>`).join(""); list.hidden = !r.length; city.setAttribute("aria-expanded", !!r.length); };
+  city.addEventListener("input", () => { sel = -1; show(); });
+  city.addEventListener("keydown", e => { const n = list.children.length; if (!n) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = (sel + 1) % n; show(); } if (e.key === "ArrowUp") { e.preventDefault(); sel = (sel - 1 + n) % n; show(); }
+    if (e.key === "Enter" && sel >= 0) { e.preventDefault(); city.value = list.children[sel].textContent; list.hidden = true; } });
+  list.addEventListener("mousedown", e => { const li = e.target.closest("li"); if (li) { city.value = li.textContent; list.hidden = true; } });
+  city.addEventListener("blur", () => setTimeout(() => list.hidden = true, 100));
+  // телефон
+  $("#ph").addEventListener("input", e => { let d = e.target.value.replace(/\D/g, ""); if (d.startsWith("0")) d = "38" + d; d = d.slice(0, 12);
+    const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10)];
+    e.target.value = d ? "+" + p[0] + (p[1] ? ` (${p[1]}` : "") + (p[1].length === 3 ? ")" : "") + [p[2], p[3], p[4]].filter(Boolean).map(x => " " + x).join("") : ""; });
+}
+function go(n) {
+  step = n; f.querySelectorAll("section").forEach(s => s.hidden = +s.dataset.s !== n);
+  [...$("#steps").children].forEach((s, i) => s.classList.toggle("on", i < n));
+  $("#back").hidden = n === 1; $("#next").textContent = n === 3 ? "Підтвердити замовлення" : "Далі →"; $("#err").textContent = ""; totals();
+  f.querySelector(`section[data-s="${n}"] input:not([type=radio])`)?.focus();
+}
+const need = (...ids) => { const bad = ids.filter(id => !$("#" + id).value.trim() || (id === "ph" && $("#ph").value.replace(/\D/g, "").length < 12) || (id === "city" && !CITIES.includes($("#city").value.trim())));
+  ids.forEach(id => $("#" + id).classList.toggle("bad", bad.includes(id))); if (bad.length) { $("#" + bad[0]).focus(); } return !bad.length; };
+$("#back").onclick = () => go(step - 1);
+f.addEventListener("submit", e => {
+  e.preventDefault();
+  if (step === 1) { if (!need("fn", "ln", "ph")) { $("#err").textContent = "Заповніть ім’я, прізвище й телефон повністю."; return; } return go(2); }
+  if (step === 2) { const ok = f.dl.value === "courier" ? need("city", "addr") : need("city"); if (!ok) { $("#err").textContent = "Оберіть місто зі списку" + (f.dl.value === "courier" ? " і вкажіть адресу." : "."); return; } return go(3); }
+  const num = "ЗР-" + Math.floor(100000 + Math.random() * 899999), online = f.pay.value === "online";
+  ZERNO.set([]);
+  $("#main").innerHTML = `<div class="done"><span class="ok">✓</span><span class="mono">Замовлення ${num}</span><h1 style="margin:0">Дякуємо, ${$("#fn")?.value || ""}!</h1>
+    <p style="color:#dccfc1;max-width:34em">${online ? "У реальному магазині тут відкрилася б сторінка банку для оплати." : "Оплата при отриманні."} SMS із номером накладної прийде в день відправки. <span class="mono">(Демо — замовлення не створено.)</span></p>
+    <div class="tl"><div class="now"><b>Сьогодні</b>замовлення прийнято</div><div><b>Вівторок</b>обсмаження</div><div><b>Середа</b>відправка</div><div><b>Чт–пт</b>кава у вас</div></div>
+    <a class="btn" href="index.html" style="margin-top:24px">На головну</a></div>`;
+});
+if (cart.length) go(1);
+</script>
+</body>
+</html>

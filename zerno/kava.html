@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кава — ЗЕРНО</title>
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#15100C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2315100C'/%3E%3Cpath d='M32 10c-10 6-14 16-12 26s10 18 12 18c2 0 10-8 12-18S42 16 32 10Z' fill='%23C8925A'/%3E%3Cpath d='M32 14c-3 10 3 20 0 36' stroke='%2315100C' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #15100C; --bg2: #1E1712; --paper: #F1E9DF; --mute: #A8998A; --crema: #C8925A; --green: #8FA37B; --line: rgba(241,233,223,.12);
+    --serif: "Cormorant", Georgia, serif; --sans: "Onest", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; --ease: cubic-bezier(.2,.7,.1,1); color-scheme: dark; }
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { background: var(--bg); color: var(--paper); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--crema); outline-offset: 3px; }
+  .wrap { width: min(1200px, 100%); margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  em { font-style: italic; color: var(--crema); }
+  header { position: sticky; top: 0; z-index: 20; background: rgba(21,16,12,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header .wrap { height: 68px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font: italic 600 28px var(--serif); display: flex; gap: 10px; align-items: center; }
+  .logo svg { width: 24px; height: 24px; }
+  .cart { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 40px; padding: 8px 16px; font-size: 14px; }
+  .cart b { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: var(--crema); color: var(--bg); font: 600 12px var(--mono); padding: 0 6px; }
+  .crumbs { padding: 22px 0; display: flex; gap: 10px; }
+  .crumbs a:hover { color: var(--paper); }
+
+  .pd { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .gal { position: sticky; top: 90px; aspect-ratio: 4/5; border-radius: 26px; overflow: hidden; background: center / cover; view-transition-name: coffee-img; }
+  .gal .roast { position: absolute; left: 16px; bottom: 16px; right: 16px; background: rgba(21,16,12,.78); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 8px; }
+  .gal svg { width: 100%; height: 96px; }
+  .gal .bt { fill: none; stroke: var(--crema); stroke-width: 2.5; stroke-dasharray: 700; stroke-dashoffset: 700; animation: draw 2.4s var(--ease) .3s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .info h1 { font: 600 clamp(64px, 9vw, 128px)/.9 var(--serif); font-style: italic; margin: 10px 0 14px; }
+  .origin { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .origin span { border: 1px solid var(--line); border-radius: 30px; padding: 4px 12px; font-size: 13px; }
+  .story { color: #dccfc1; font-size: 17px; max-width: 34em; }
+  .notes { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0; }
+  .notes span { font: italic 500 24px var(--serif); color: var(--crema); }
+  .notes span + span::before { content: "· "; color: var(--mute); }
+  .opt { display: grid; gap: 10px; margin-top: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { border: 1px solid var(--line); border-radius: 30px; padding: 10px 16px; font-size: 14px; transition: .25s; }
+  .chips button[aria-pressed="true"] { background: var(--paper); color: var(--bg); border-color: var(--paper); }
+  .chips button small { font: 500 11px var(--mono); opacity: .65; margin-left: 6px; }
+  .buyrow { display: flex; gap: 12px; align-items: center; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .price { font: 600 46px/1 var(--serif); margin-right: auto; font-variant-numeric: tabular-nums; }
+  .price small { font: 400 14px var(--sans); color: var(--mute); }
+  .qty { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 40px; padding: 4px; }
+  .qty button { width: 38px; height: 38px; border-radius: 50%; font-size: 18px; }
+  .qty b { min-width: 26px; text-align: center; font: 500 16px var(--mono); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 40px; padding: 16px 28px; font-weight: 500; background: var(--crema); color: var(--bg); transition: transform .3s var(--ease), background .3s; }
+  .btn:hover { transform: translateY(-2px); background: #d9a46c; }
+  .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 24px; }
+  .perks div { background: var(--bg); padding: 14px; font-size: 13px; color: #dccfc1; }
+  .perks b { display: block; font: 600 20px var(--serif); color: var(--paper); }
+
+  .profile { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(72px, 10vw, 120px) 0; }
+  .profile h2, .more h2 { font: 600 clamp(44px, 6vw, 80px)/.95 var(--serif); margin-bottom: 16px; }
+  .radar { width: 100%; max-width: 460px; justify-self: center; }
+  .radar .ax { stroke: var(--line); }
+  .radar .lbl { fill: var(--mute); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .radar .shape { fill: rgba(200,146,90,.28); stroke: var(--crema); stroke-width: 2; transform-origin: 200px 200px; animation: pop 1.2s var(--ease) both; }
+  @keyframes pop { from { transform: scale(0); } }
+  .recipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 22px; }
+  .recipe div { background: var(--bg); padding: 16px; }
+  .recipe b { display: block; font: 600 30px var(--serif); }
+  .more { padding-bottom: 100px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card { display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 14px; transition: border-color .3s, transform .4s var(--ease); }
+  .card:hover { border-color: rgba(200,146,90,.45); transform: translateY(-4px); }
+  .card .im { aspect-ratio: 1; border-radius: 14px; background: center / cover; }
+  .card b { font: italic 600 34px var(--serif); display: block; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0 calc(32px + env(safe-area-inset-bottom, 0px)); color: var(--mute); font-size: 14px; }
+  @media (max-width: 900px) {
+    .pd, .profile, .cards { grid-template-columns: 1fr; }
+    .gal { position: relative; top: 0; aspect-ratio: 4/4.2; }
+    .perks, .recipe { grid-template-columns: 1fr 1fr; }
+    .card { grid-template-columns: 96px 1fr; }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="index.html" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-12 7-17 19-14 31s12 21 14 21c2 0 11-9 14-21S44 13 32 6Z" fill="#C8925A"/><path d="M32 11c-4 12 4 24 0 42" stroke="#15100C" stroke-width="3.5" fill="none"/></svg>Зерно</a>
+  <a href="#" class="cart" data-open-cart>Кошик <b data-cart-count>0</b></a>
+</div></header>
+
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">ЗЕРНО — вигаданий бренд. Концепт для портфоліо.</div></footer>
+
+<script src="shop.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const id = new URLSearchParams(location.search).get("id") || "gudzhi";
+const c = ZERNO.byId(id) || ZERNO.COFFEES[0];
+document.title = `${c.name} — ЗЕРНО`;
+const RECIPE = { 1: ["15 г", "250 мл", "93°", "3:00"], 2: ["16 г", "250 мл", "92°", "3:15"], 3: ["18 г", "36 мл", "94°", "0:28"] };
+let w = 250, grind = "Зерно", qty = 1;
+
+// радарна діаграма смаку: 4 осі по 4 рівні
+function radar() {
+  const axes = [["Кислотність", c.acid], ["Солодкість", c.sweet], ["Тіло", c.body], ["Обсмаження", c.roast]], R = 140, cx = 200, cy = 200;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i / axes.length * Math.PI * 2; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
+  const rings = [1, 2, 3, 4].map(l => `<polygon class="ax" fill="none" points="${axes.map((_, i) => pt(i, l / 4).join(",")).join(" ")}"/>`).join("");
+  const spokes = axes.map((_, i) => `<line class="ax" x1="${cx}" y1="${cy}" x2="${pt(i, 1)[0]}" y2="${pt(i, 1)[1]}"/>`).join("");
+  const labels = axes.map(([n, v], i) => { const [x, y] = pt(i, 1.2); return `<text class="lbl" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${n} ${v}/4</text>`; }).join("");
+  return `<svg class="radar" viewBox="-70 0 540 400" role="img" aria-label="Профіль смаку: ${axes.map(([n, v]) => n + " " + v + " з 4").join(", ")}">${rings}${spokes}
+    <polygon class="shape" points="${axes.map(([, v], i) => pt(i, v / 4).join(",")).join(" ")}"/>${labels}</svg>`;
+}
+
+$("#main").innerHTML = `
+  <nav class="crumbs mono" aria-label="Навігація"><a href="index.html">Головна</a><span>/</span><a href="index.html#coffee">Кава</a><span>/</span><span style="color:var(--paper)">${c.name}</span></nav>
+  <section class="pd">
+    <div class="gal" style="background-image:url('${c.img}')">
+      <div class="roast"><div class="mono" style="display:flex;justify-content:space-between"><span>Профіль обсмаження</span><span>${["", "світле", "середнє", "середньо-темне"][c.roast]}</span></div>
+        <svg viewBox="0 20 400 170" preserveAspectRatio="none" aria-hidden="true"><path class="bt" d="${c.curve}"/></svg></div>
+    </div>
+    <div class="info">
+      <p class="mono">${c.tag}</p>
+      <h1>${c.name}</h1>
+      <div class="origin"><span>${c.origin}</span><span>${c.region}</span><span>${c.process} обробка</span><span>${c.alt}</span><span>${c.variety}</span></div>
+      <p class="story">${c.story}</p>
+      <div class="notes" aria-label="Смакові ноти">${c.notes.map(n => `<span>${n}</span>`).join("")}</div>
+      <div class="opt"><span class="mono">Вага</span><div class="chips" id="weights">${ZERNO.WEIGHTS.map(([g], i) => `<button aria-pressed="${!i}" data-w="${g}">${ZERNO.wLabel(g)}<small>${ZERNO.uah(ZERNO.priceOf(c, g))}</small></button>`).join("")}</div></div>
+      <div class="opt"><span class="mono">Помел</span><div class="chips" id="grinds">${ZERNO.GRINDS.map((g, i) => `<button aria-pressed="${!i}" data-g="${g}">${g}</button>`).join("")}</div></div>
+      <div class="buyrow">
+        <span class="price" id="price">${ZERNO.uah(ZERNO.priceOf(c, w))}</span>
+        <div class="qty"><button id="minus" aria-label="Менше">−</button><b id="qty">1</b><button id="plus" aria-label="Більше">+</button></div>
+        <button class="btn" id="add">У кошик</button>
+      </div>
+      <div class="perks"><div><b>Вівторок</b>обсмаження</div><div><b>Середа</b>відправка</div><div><b>1000 ₴+</b>доставка безкоштовно</div></div>
+    </div>
+  </section>
+  <section class="profile">
+    <div>${radar()}</div>
+    <div><p class="mono">Як заварити</p><h2>Рецепт <em>обсмажувальника</em></h2>
+      <p style="color:#dccfc1">Під цей лот ми радимо ${c.roast === 3 ? "еспресо: щільно, з подвійним кошиком" : "пуровер із середнім помелом"}. Почніть із цих параметрів і коригуйте помелом.</p>
+      <div class="recipe">${["Кава", "Вода", "Темп.", "Час"].map((k, i) => `<div><span class="mono">${k}</span><b>${RECIPE[c.roast][i]}</b></div>`).join("")}</div>
+    </div>
+  </section>
+  <section class="more"><p class="mono">Цього тижня також</p><h2>Інші лоти</h2>
+    <div class="cards">${ZERNO.COFFEES.filter(x => x.id !== c.id).map(x => `<a class="card" href="kava.html?id=${x.id}"><span class="im" style="background-image:url('${x.img}')"></span><span><span class="mono">${x.origin}</span><b>${x.name}</b><span style="color:var(--mute)">${x.notes.join(", ")} · від ${x.price} ₴</span></span></a>`).join("")}</div>
+  </section>`;
+
+const upd = () => { $("#price").textContent = ZERNO.uah(ZERNO.priceOf(c, w) * qty); $("#qty").textContent = qty; };
+const seg = (sel, fn) => $(sel).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $(sel).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b); upd(); });
+seg("#weights", b => w = +b.dataset.w); seg("#grinds", b => grind = b.dataset.g);
+$("#minus").onclick = () => { qty = Math.max(1, qty - 1); upd(); }; $("#plus").onclick = () => { qty = Math.min(9, qty + 1); upd(); };
+$("#add").onclick = () => ZERNO.add(c.id, w, grind, qty);
+</script>
+</body>
+</html>

@@ -168,7 +168,7 @@
       <span class="eyebrow"><i></i>Для ФОП 2 і 3 групи</span>
       <h1>Податки рахуються <mark>самі</mark>, поки ви працюєте</h1>
       <p>KVANTA бачить кожне надходження, одразу відкладає єдиний податок у резерв і нагадує про звіти. Без таблиць і без бухгалтера.</p>
-      <div class="ctas"><a href="#start" class="btn mint">Почати за 2 хвилини →</a><a href="#calc" class="btn line">Порахувати податок</a></div>
+      <div class="ctas"><a href="#start" class="btn mint">Почати за 2 хвилини →</a><a href="app.html" class="btn line">Відкрити демо кабінету</a></div>
       <div class="proof"><span>14 днів безкоштовно</span><span>Без картки</span><span>Експорт для податкової</span></div>
     </div>
 
@@ -325,7 +325,7 @@ $("#trial").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("#em").value.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { $("#ok").style.color = "#E5537A"; $("#ok").textContent = "Перевірте email: схоже, в ньому помилка."; $("#em").focus(); return; }
-  $("#ok").style.color = ""; $("#ok").textContent = "Акаунт створено! Лист із підтвердженням уже в дорозі. (Демо: дані нікуди не надсилаються.)";
+  $("#ok").style.color = ""; $("#ok").innerHTML = "Акаунт створено! Перенаправляємо в кабінет… (Демо: дані нікуди не надсилаються.)"; setTimeout(() => location.href = "app.html", 1400);
   e.target.reset();
 });
 

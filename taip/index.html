@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ТАЙП — тест швидкості друку українською</title>
+<meta name="description" content="Вигаданий продукт для портфоліо. Перевірте швидкість друку українською: живий підрахунок, графік і карта помилок на клавіатурі.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#F3F2EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F3F2EE'/%3E%3Crect x='28' y='14' width='6' height='36' rx='3' fill='%23FF5E3A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Інструмент: усе навколо тексту, що набирається; результат і карта помилок з'являються після тесту */
+  :root {
+    --bg: #F3F2EE; --card: #FFFFFF; --ink: #19181A; --mute: #8D8A84; --faint: #C9C6BF; --line: #E2E0DA;
+    --hot: #FF5E3A;   /* курсор, помилки, акцент */
+    --ok: #1E9E6A;
+    --display: "Rubik", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--display); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+  .wrap { width: min(1080px, 100%); margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+  .mono { font: 500 12px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+
+  header .wrap { display: flex; justify-content: space-between; align-items: center; height: 76px; }
+  .logo { font: 800 24px var(--display); letter-spacing: .04em; display: flex; align-items: center; gap: 6px; }
+  .logo i { width: 4px; height: 24px; background: var(--hot); border-radius: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .best { display: flex; gap: 8px; align-items: baseline; }
+  .best b { font: 700 18px var(--mono); }
+
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 28px 0 22px; }
+  .modes { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  .modes button { padding: 8px 14px; border-radius: 9px; font: 500 14px var(--mono); color: var(--mute); }
+  .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .live { display: flex; gap: 28px; }
+  .live div { display: grid; }
+  .live b { font: 800 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .live .t b { color: var(--hot); }
+
+  .board { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 34px clamp(18px, 3vw, 40px); cursor: text; }
+  .text { position: relative; font: 400 clamp(22px, 2.6vw, 30px)/1.7 var(--mono); color: var(--faint); height: calc(1.7em * 3); overflow: hidden; user-select: none; }
+  .lines { transition: transform .25s ease; }
+  .w { display: inline-block; margin-right: .6em; }
+  .w .c { transition: color .08s; }
+  .c.ok { color: var(--ink); }
+  .c.bad { color: var(--hot); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .c.extra { color: #ff9c86; }
+  .w.err { }
+  #caret { position: absolute; width: 3px; height: 1.25em; background: var(--hot); border-radius: 2px; top: 0; left: 0; transition: transform .1s ease-out; animation: blink 1s steps(1) infinite; }
+  .typing #caret { animation: none; }
+  #inp { position: absolute; opacity: 0; pointer-events: none; left: 0; top: 0; width: 1px; height: 1px; }
+  .focus { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.72); backdrop-filter: blur(4px); border-radius: 22px; font: 500 16px var(--display); transition: opacity .2s; }
+  .board.focused .focus { opacity: 0; pointer-events: none; }
+  .hint { margin-top: 14px; display: flex; justify-content: center; gap: 18px; }
+  kbd { font: 500 11px var(--mono); background: var(--card); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; color: var(--ink); }
+
+  /* клавіатура */
+  .kb { margin: 34px auto 0; display: grid; gap: 6px; width: min(820px, 100%); }
+  .kr { display: flex; gap: 6px; justify-content: center; }
+  .k { flex: 1; max-width: 56px; aspect-ratio: 1; border-radius: 10px; background: var(--card); border: 1px solid var(--line); border-bottom-width: 3px;
+    display: grid; place-items: center; font: 500 15px var(--mono); text-transform: uppercase; position: relative; transition: transform .06s, background .3s; }
+  .k.space { max-width: 340px; flex: 6; aspect-ratio: auto; height: 48px; }
+  .k.down { transform: translateY(2px); border-bottom-width: 1px; background: #f0efe9; }
+  .k.heat::after { content: ""; position: absolute; inset: -1px; border-radius: 10px; background: var(--hot); opacity: var(--h); }
+  .k span { position: relative; z-index: 1; }
+
+  /* результат */
+  .result { display: none; margin-top: 26px; background: var(--ink); color: var(--bg); border-radius: 22px; padding: clamp(22px, 4vw, 40px); gap: 26px; grid-template-columns: 220px 1fr; }
+  .result.show { display: grid; animation: up .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes up { from { opacity: 0; transform: translateY(20px); } }
+  .result .big b { display: block; font: 800 clamp(72px, 9vw, 110px)/.9 var(--display); letter-spacing: -.03em; color: var(--hot); }
+  .result .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
+  .result .stats b { display: block; font: 700 24px var(--display); }
+  .result .mono { color: #9d9a94; }
+  .result canvas { width: 100%; height: 220px; }
+  .result .acts { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .again { background: var(--hot); color: #fff; border-radius: 12px; padding: 14px 22px; font-weight: 700; }
+  .badge { font: 700 14px var(--display); color: #FFD3C8; }
+
+  footer { padding: 60px 0 calc(30px + env(safe-area-inset-bottom, 0px)); color: var(--mute); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 760px) {
+    .result { grid-template-columns: 1fr; }
+    .k { font-size: 11px; border-radius: 7px; } .kr { gap: 4px; } .kb { gap: 4px; }
+    .live { gap: 18px; } .live b { font-size: 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="logo">ТАЙП<i></i></span><span class="best mono">Рекорд <b id="best">—</b> слів/хв</span></div></header>
+
+<main class="wrap">
+  <div class="bar">
+    <div class="modes" role="group" aria-label="Тривалість тесту" id="modes"></div>
+    <div class="live" aria-live="off">
+      <div class="t"><span class="mono">Час</span><b id="tLeft">30</b></div>
+      <div><span class="mono">Слів/хв</span><b id="wpm">0</b></div>
+      <div><span class="mono">Точність</span><b id="acc">100%</b></div>
+    </div>
+  </div>
+
+  <div class="board" id="board" aria-label="Поле для набору тексту. Натисніть і починайте друкувати.">
+    <div class="text" id="text"><div class="lines" id="lines"></div><span id="caret"></span></div>
+    <input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Набір тексту">
+    <div class="focus" id="focus">Натисніть сюди й починайте друкувати</div>
+  </div>
+  <div class="hint mono"><span><kbd>Tab</kbd> — новий текст</span><span><kbd>Esc</kbd> — пауза</span></div>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="big"><span class="mono">Слів за хвилину</span><b id="rWpm">0</b>
+      <div class="stats"><div><span class="mono">Точність</span><b id="rAcc">0%</b></div><div><span class="mono">Символи</span><b id="rChars">0/0</b></div>
+        <div><span class="mono">Помилки</span><b id="rErr">0</b></div><div><span class="mono">Сталість</span><b id="rCons">0%</b></div></div>
+    </div>
+    <div><span class="mono">Швидкість по секундах · червоні точки — помилки</span><canvas id="chart"></canvas></div>
+    <div class="acts"><button class="again" id="again">Ще раз <kbd style="margin-left:6px">Tab</kbd></button><span class="badge" id="badge"></span></div>
+  </section>
+
+  <div class="kb" id="kb" aria-hidden="true"></div>
+</main>
+
+<footer><div class="wrap"><span>ТАЙП — вигаданий продукт. Концепт для портфоліо.</span><span class="mono">Vanilla JS · Canvas</span></div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const WORDS = ("і в не на що я з як це він та але так все вона ми до ви за ще вже коли були бути має можна треба час день рік люди життя робота місто дім вода світло слово місце "
+ + "річ рука голова очі серце думка питання відповідь історія країна земля небо сонце вітер море ліс поле дорога шлях вулиця школа книга лист мова пісня музика кава хліб "
+ + "ранок вечір ніч тиждень місяць сьогодні завтра вчора тепер потім завжди ніколи часто разом окремо швидко повільно добре погано легко важко тихо голосно близько далеко "
+ + "новий старий великий малий довгий короткий теплий холодний світлий темний перший останній інший кожен багато мало більше менше дуже трохи майже просто справді "
+ + "робити знати бачити думати казати писати читати слухати говорити йти бігти стояти сидіти жити любити хотіти могти шукати знайти почати закінчити відкрити закрити "
+ + "дати взяти питати відповідати чекати пам'ятати забути вчити розуміти пояснити змінити створити будувати малювати грати співати танцювати мріяти вірити").split(" ");
+const MODES = [15, 30, 60];
+const LAYOUT = ["йцукенгшщзхї", "фівапролджє", "ячсмитьбю"];
+let mode = 30, words = [], wi = 0, typed = [], started = false, done = false, t0 = 0, timer, secs = [], errAt = [], keyErr = {}, totalKeys = 0, wrongKeys = 0;
+let best = 0; try { best = +localStorage.getItem("taip_best") || 0; } catch (_) {}
+$("#best").textContent = best || "—";
+
+/* ---------- клавіатура ---------- */
+$("#kb").innerHTML = LAYOUT.map(r => `<div class="kr">${[...r].map(ch => `<div class="k" data-k="${ch}"><span>${ch}</span></div>`).join("")}</div>`).join("") + `<div class="kr"><div class="k space" data-k=" "><span>пробіл</span></div></div>`;
+const keyEl = ch => document.querySelector(`.k[data-k="${CSS.escape(ch)}"]`);
+function press(ch) { const k = keyEl(ch.toLowerCase()); if (!k) return; k.classList.add("down"); setTimeout(() => k.classList.remove("down"), 110); }
+function heat() {
+  const max = Math.max(1, ...Object.values(keyErr));
+  document.querySelectorAll(".k").forEach(k => { const v = keyErr[k.dataset.k] || 0; k.classList.toggle("heat", v > 0); k.style.setProperty("--h", (v / max * .75).toFixed(2)); });
+}
+
+/* ---------- текст ---------- */
+const pick = n => Array.from({ length: n }, () => WORDS[Math.random() * WORDS.length | 0]);
+function render() {
+  $("#lines").innerHTML = words.map((w, i) => `<span class="w" data-i="${i}">${[...w].map(c => `<span class="c">${c}</span>`).join("")}</span>`).join("");
+  paint();
+}
+function paintWord(i) {
+  const el = $(`.w[data-i="${i}"]`); if (!el) return;
+  const w = words[i], t = typed[i] || "";
+  el.querySelectorAll(".c.extra").forEach(e => e.remove());
+  [...el.querySelectorAll(".c")].forEach((c, k) => { c.className = "c" + (k < t.length ? (t[k] === w[k] ? " ok" : " bad") : ""); });
+  if (t.length > w.length) [...t.slice(w.length)].forEach(ch => { const s = document.createElement("span"); s.className = "c extra"; s.textContent = ch; el.appendChild(s); });
+}
+function paint() {
+  paintWord(wi);
+  // курсор
+  const el = $(`.w[data-i="${wi}"]`), cs = el.querySelectorAll(".c"), t = typed[wi] || "", box = $("#lines").getBoundingClientRect();
+  const r = t.length && cs[t.length - 1] ? cs[t.length - 1].getBoundingClientRect() : (cs[0] || el).getBoundingClientRect();
+  const x = (t.length ? r.right : r.left) - box.left, y = r.top - box.top;
+  // прокрутка рядків: поточний рядок тримаємо другим
+  const lh = parseFloat(getComputedStyle($("#text")).lineHeight), line = Math.round(y / lh);
+  const shift = Math.max(0, line - 1) * lh;
+  $("#lines").style.transform = `translateY(${-shift}px)`;
+  $("#caret").style.transform = `translate(${x}px, ${y - shift + lh * .2}px)`;
+}
+
+/* ---------- підрахунок ---------- */
+function correctChars() { let n = 0; for (let i = 0; i < wi; i++) if (typed[i] === words[i]) n += words[i].length + 1; const t = typed[wi] || ""; for (let k = 0; k < t.length; k++) if (t[k] === words[wi][k]) n++; return n; }
+const elapsed = () => started ? Math.min(mode, (performance.now() - t0) / 1000) : 0;
+function live() {
+  const e = elapsed(), wpm = e > 0 ? Math.round(correctChars() / 5 / (e / 60)) : 0, acc = totalKeys ? Math.round((totalKeys - wrongKeys) / totalKeys * 100) : 100;
+  $("#wpm").textContent = wpm; $("#acc").textContent = acc + "%"; $("#tLeft").textContent = Math.ceil(mode - e);
+  return { wpm, acc };
+}
+function tick() {
+  const e = elapsed(), s = Math.floor(e);
+  if (s > secs.length - 1 && s > 0) secs.push(Math.round(correctChars() / 5 / (e / 60)));
+  live();
+  if (e >= mode) finish();
+}
+
+/* ---------- введення ---------- */
+const inp = $("#inp");
+function focusIt() { inp.focus({ preventScroll: true }); $("#board").classList.add("focused"); }
+$("#board").addEventListener("click", focusIt);
+inp.addEventListener("blur", () => $("#board").classList.remove("focused"));
+inp.addEventListener("keydown", e => {
+  if (e.key === "Tab") { e.preventDefault(); reset(); return; }
+  if (e.key === "Escape") { inp.blur(); return; }
+  if (done) return;
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    if ((typed[wi] || "").length) typed[wi] = e.ctrlKey ? "" : typed[wi].slice(0, -1);
+    else if (wi > 0 && typed[wi - 1] !== words[wi - 1]) { wi--; }
+    paint(); return;
+  }
+  if (e.key === " ") {
+    e.preventDefault(); press(" ");
+    if (!(typed[wi] || "").length) return;
+    if (typed[wi] !== words[wi]) { $(`.w[data-i="${wi}"]`).classList.add("err"); }
+    wi++; typed[wi] = typed[wi] || "";
+    if (wi > words.length - 30) { const more = pick(40); words.push(...more); $("#lines").insertAdjacentHTML("beforeend", more.map((w, k) => `<span class="w" data-i="${words.length - 40 + k}">${[...w].map(c => `<span class="c">${c}</span>`).join("")}</span>`).join("")); }
+    paint(); return;
+  }
+  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  if (!started) { started = true; t0 = performance.now(); timer = setInterval(tick, 100); $("#board").classList.add("typing"); }
+  const ch = e.key.toLowerCase().replace("’", "'"), w = words[wi], t = typed[wi] || "";
+  totalKeys++;
+  if (ch !== w[t.length]) { wrongKeys++; keyErr[(w[t.length] || ch)] = (keyErr[(w[t.length] || ch)] || 0) + 1; errAt.push(elapsed()); }
+  typed[wi] = t + ch; press(ch); paint();
+});
+
+/* ---------- результат ---------- */
+function finish() {
+  if (done) return; done = true; clearInterval(timer); $("#board").classList.remove("typing");
+  const { wpm, acc } = live(), chars = correctChars();
+  const mean = secs.reduce((a, b) => a + b, 0) / Math.max(1, secs.length), sd = Math.sqrt(secs.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, secs.length));
+  $("#rWpm").textContent = wpm; $("#rAcc").textContent = acc + "%"; $("#rChars").textContent = `${chars}/${totalKeys}`; $("#rErr").textContent = wrongKeys;
+  $("#rCons").textContent = Math.max(0, Math.round(100 - sd / Math.max(1, mean) * 100)) + "%";
+  if (wpm > best) { best = wpm; try { localStorage.setItem("taip_best", best); } catch (_) {} $("#best").textContent = best; $("#badge").textContent = "Новий рекорд!"; }
+  else $("#badge").textContent = best ? `До рекорду: ${best - wpm} слів/хв` : "";
+  $("#result").classList.add("show"); heat(); chart();
+  $("#again").focus();
+}
+function chart() {
+  const c = $("#chart"), d = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = c.clientHeight, x = c.getContext("2d");
+  c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+  const data = secs.length ? secs : [0], max = Math.max(20, ...data) * 1.15, X = i => 30 + i / Math.max(1, data.length - 1) * (w - 40), Y = v => h - 24 - v / max * (h - 40);
+  x.font = "11px 'IBM Plex Mono', monospace"; x.fillStyle = "#77746e"; x.strokeStyle = "rgba(243,242,238,.1)";
+  for (let g = 0; g <= 4; g++) { const v = max / 4 * g; x.beginPath(); x.moveTo(30, Y(v)); x.lineTo(w - 10, Y(v)); x.stroke(); x.fillText(Math.round(v), 0, Y(v) + 4); }
+  const grad = x.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, "rgba(255,94,58,.35)"); grad.addColorStop(1, "rgba(255,94,58,0)");
+  x.beginPath(); data.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.lineTo(X(data.length - 1), h - 24); x.lineTo(X(0), h - 24); x.fillStyle = grad; x.fill();
+  x.beginPath(); data.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.strokeStyle = "#FF5E3A"; x.lineWidth = 2.5; x.stroke();
+  x.fillStyle = "#ff8a70"; errAt.forEach(t => { const i = Math.min(data.length - 1, t / mode * (data.length - 1)); x.beginPath(); x.arc(X(i), h - 14, 3, 0, 7); x.fill(); });
+  x.fillStyle = "#77746e"; x.fillText("0 с", 30, h - 2); x.fillText(mode + " с", w - 40, h - 2);
+}
+
+/* ---------- режими й скидання ---------- */
+function reset() {
+  clearInterval(timer); started = done = false; wi = 0; typed = [""]; secs = []; errAt = []; keyErr = {}; totalKeys = wrongKeys = 0;
+  words = pick(70); render(); live(); $("#tLeft").textContent = mode;
+  $("#result").classList.remove("show"); $("#board").classList.remove("typing"); heat(); focusIt();
+}
+$("#modes").innerHTML = MODES.map(m => `<button aria-pressed="${m === mode}" data-m="${m}">${m} с</button>`).join("");
+$("#modes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mode = +b.dataset.m; $("#modes").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); reset(); });
+$("#again").addEventListener("click", reset);
+addEventListener("keydown", e => { if (e.key === "Tab" && document.activeElement !== inp) { e.preventDefault(); reset(); } });
+addEventListener("resize", () => paint());
+document.fonts.ready.then(() => paint());
+reset();
+</script>
+</body>
+</html>

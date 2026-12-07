@@ -31,6 +31,7 @@
   html { scroll-behavior: smooth; }
   body { background: var(--bg); color: var(--paper); font: 400 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   a { color: inherit; text-decoration: none; }
+  @view-transition { navigation: auto; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   img { max-width: 100%; display: block; }
   :focus-visible { outline: 2px solid var(--crema); outline-offset: 3px; }
@@ -190,7 +191,7 @@
       Зерно
     </a>
     <nav class="top"><a href="#coffee">Кава</a><a href="#brew">Рецепти</a><a href="#sub">Підписка</a></nav>
-    <a href="#coffee" class="cart" id="cart">Кошик <b id="cartN">0</b></a>
+    <a href="#coffee" class="cart" id="cart" data-open-cart>Кошик <b id="cartN" data-cart-count>0</b></a>
   </div>
 </header>
 
@@ -283,34 +284,27 @@
   <div class="wrap"><span>ЗЕРНО — вигаданий бренд. Концепт для портфоліо.</span><span class="mono">Фото: Unsplash</span></div>
 </footer>
 
+<script src="shop.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 
-// кава тижня
-const COFFEES = [
-  { name: "Гуджі", origin: "Ефіопія · натуральна обробка · 2100 м", tag: "Фільтр", roast: 1, acid: 4, img: "img/beans.webp",
-    notes: ["полуниця", "жасмин", "какао"], price: 420 },
-  { name: "Уїла", origin: "Колумбія · мита обробка · 1750 м", tag: "Фільтр · еспресо", roast: 2, acid: 3, img: "img/pour.webp",
-    notes: ["карамель", "червоне яблуко", "горіх"], price: 380 },
-  { name: "Серрадо", origin: "Бразилія · напівмита · 1100 м", tag: "Еспресо", roast: 3, acid: 1, img: "img/cold.webp",
-    notes: ["молочний шоколад", "фундук", "фінік"], price: 340 }
-];
+// кава тижня — з модуля магазину (shop.js)
+const COFFEES = ZERNO.COFFEES;
 const dots = (n, max = 4) => `<span class="dots">${Array.from({ length: max }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span>`;
 $("#coffees").innerHTML = COFFEES.map((c, i) => `
   <article class="coffee rv" style="transition-delay:${i * .08}s">
-    <div class="img" style="background-image:url('${c.img}')"><span class="tag mono">${c.tag}</span></div>
+    <a class="img" href="kava.html?id=${c.id}" style="background-image:url('${c.img}')" aria-label="${c.name}: детальніше"><span class="tag mono">${c.tag}</span></a>
     <div class="body">
-      <div><h3>${c.name}</h3><p class="origin">${c.origin}</p></div>
+      <div><h3><a href="kava.html?id=${c.id}">${c.name}</a></h3><p class="origin">${c.origin} · ${c.process} обробка · ${c.alt}</p></div>
       <div class="notes">${c.notes.map(n => `<span>${n}</span>`).join("")}</div>
       <div class="meter mono"><span>Обсмаження</span>${dots(c.roast)}<span>Кислотність</span>${dots(c.acid)}</div>
-      <div class="buy"><span class="price">${c.price} ₴<small>/ 250 г</small></span><button class="add" data-i="${i}">У кошик</button></div>
+      <div class="buy"><span class="price">${c.price} ₴<small>/ 250 г</small></span><button class="add" data-id="${c.id}">У кошик</button></div>
     </div>
   </article>`).join("");
 
-let n = 0;
 $("#coffees").addEventListener("click", e => {
   const b = e.target.closest(".add"); if (!b) return;
-  $("#cartN").textContent = ++n;
+  ZERNO.add(b.dataset.id);
   const c = $("#cart"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
   b.classList.add("done"); b.textContent = "Додано ✓";
   setTimeout(() => { b.classList.remove("done"); b.textContent = "У кошик"; }, 1600);

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ПРОМІНЬ P-01 — конфігуратор настільної лампи</title>
+<meta name="description" content="Вигаданий бренд для портфоліо. Зберіть свою лампу в 3D: колір, покриття, кути шарнірів і температура світла.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#121110">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121110'/%3E%3Cpath d='M20 40 L32 16 L44 40 Z' fill='%23FFC46B'/%3E%3Crect x='30' y='40' width='4' height='12' fill='%23EFEAE2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<style>
+  /* Сцена ліворуч, панель налаштувань праворуч; акцентний колір сторінки = поточний колір світла лампи */
+  :root {
+    --bg: #121110; --panel: rgba(28,26,24,.82); --fg: #EFEAE2; --mute: #9A938A; --line: rgba(239,234,226,.12);
+    --light: #FFC46B;   /* змінюється разом із температурою світла */
+    --display: "Geologica", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --soft: cubic-bezier(.2,.8,.2,1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--display); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--light); outline-offset: 3px; }
+  .mono { font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+
+  .app { display: grid; grid-template-columns: 1fr 400px; height: 100svh; }
+  .stage { position: relative; overflow: hidden; }
+  #c { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #c:active { cursor: grabbing; }
+  .top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .brand { font: 800 20px var(--display); letter-spacing: .18em; display: flex; gap: 10px; align-items: center; }
+  .brand i { width: 12px; height: 12px; border-radius: 50%; background: var(--light); box-shadow: 0 0 18px 4px var(--light); transition: background .4s, box-shadow .4s; }
+  .title { position: absolute; left: 28px; bottom: 28px; pointer-events: none; }
+  @media (max-width: 520px) { .top .mono { display: none; } }
+  .title h1 { font: 800 clamp(44px, 7vw, 108px)/.9 var(--display); letter-spacing: -.04em; }
+  .title h1 span { color: var(--light); transition: color .4s; }
+  .hint { position: absolute; right: 28px; bottom: 28px; display: flex; gap: 10px; align-items: center; }
+  .hint svg { width: 22px; height: 22px; stroke: var(--mute); fill: none; stroke-width: 1.6; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); transition: opacity .8s; z-index: 2; }
+  .loading.off { opacity: 0; pointer-events: none; }
+
+  aside { background: var(--panel); backdrop-filter: blur(16px); border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; }
+  .sec { padding: 22px 26px; border-bottom: 1px solid var(--line); display: grid; gap: 14px; }
+  .sec h2 { font: 700 15px var(--display); display: flex; justify-content: space-between; align-items: baseline; }
+  .sec h2 .mono { text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .swatches { display: flex; gap: 10px; }
+  .sw { width: 42px; height: 42px; border-radius: 50%; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); transition: transform .3s var(--soft); }
+  .sw:hover { transform: scale(1.08); }
+  .sw[aria-pressed="true"]::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--fg); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(0,0,0,.25); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { border-radius: 9px; padding: 10px 6px; font-size: 13px; font-weight: 600; color: var(--mute); transition: .25s; }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .seg button small { display: block; font: 500 10px var(--mono); opacity: .7; }
+  label.rng { display: grid; gap: 8px; }
+  label.rng .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); }
+  label.rng .row b { color: var(--fg); font: 500 13px var(--mono); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--line); outline: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 4px rgba(0,0,0,.35); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--fg); cursor: pointer; }
+  input.kelvin { background: linear-gradient(90deg, #FFA94D, #FFD9A8, #FFF4E8, #DDE8FF); }
+  .toggle { display: flex; justify-content: space-between; align-items: center; }
+  .switch { width: 52px; height: 30px; border-radius: 15px; background: var(--line); position: relative; transition: background .3s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--fg); transition: transform .3s var(--soft); }
+  .switch[aria-checked="true"] { background: var(--light); }
+  .switch[aria-checked="true"]::after { transform: translateX(22px); background: #1a1816; }
+  .buy { margin-top: auto; padding: 22px 26px calc(22px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); }
+  .price { display: flex; justify-content: space-between; align-items: baseline; }
+  .price b { font: 800 34px var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .price small { color: var(--mute); }
+  .cta { border-radius: 14px; padding: 16px; font-weight: 700; font-size: 16px; background: var(--light); color: #1a1816; transition: background .4s, transform .25s var(--soft); }
+  .cta:hover { transform: translateY(-1px); }
+  .ok { font-size: 13px; color: var(--mute); min-height: 1.4em; }
+
+  .specs { padding: 90px 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); }
+  .specs div { background: var(--bg); padding: 28px; display: grid; gap: 8px; }
+  .specs b { font: 800 clamp(30px, 3vw, 44px)/1 var(--display); letter-spacing: -.03em; }
+  footer { padding: 30px 28px calc(30px + env(safe-area-inset-bottom, 0px)); color: var(--mute); font-size: 13px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    .stage { height: 58svh; }
+    .title { left: 16px; bottom: 16px; } .top { padding: 16px; } .hint { display: none; }
+    .sec, .buy { padding-left: 16px; padding-right: 16px; }
+    .specs { grid-template-columns: 1fr 1fr; padding: 40px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div class="loading" id="loading"><span class="mono">Збираємо лампу…</span></div>
+    <canvas id="c" aria-label="3D-модель лампи. Перетягуйте, щоб обертати; колесо — масштаб."></canvas>
+    <div class="top"><span class="brand"><i></i>ПРОМІНЬ</span><span class="mono">Модель P-01 · ручна збірка</span></div>
+    <div class="title"><p class="mono">Настільна лампа на шарнірах</p><h1>P-01 <span id="kTitle">3000K</span></h1></div>
+    <div class="hint mono"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg>Перетягніть, щоб обертати</div>
+  </div>
+
+  <aside aria-label="Налаштування лампи">
+    <div class="sec">
+      <h2>Колір корпусу <span class="mono" id="colorName">Графіт</span></h2>
+      <div class="swatches" id="colors"></div>
+    </div>
+    <div class="sec">
+      <h2>Плафон <span class="mono" id="finishPrice">+0 ₴</span></h2>
+      <div class="seg" id="finish"></div>
+    </div>
+    <div class="sec">
+      <h2>Положення</h2>
+      <label class="rng"><span class="row">Висота плеча <b id="a1v">40°</b></span><input type="range" id="a1" min="10" max="70" value="40"></label>
+      <label class="rng"><span class="row">Виліт ліктя <b id="a2v">55°</b></span><input type="range" id="a2" min="20" max="110" value="55"></label>
+      <label class="rng"><span class="row">Нахил плафона <b id="a3v">35°</b></span><input type="range" id="a3" min="-10" max="80" value="35"></label>
+    </div>
+    <div class="sec">
+      <div class="toggle"><h2>Світло</h2><button class="switch" id="power" role="switch" aria-checked="true" aria-label="Увімкнути світло"></button></div>
+      <label class="rng"><span class="row">Температура <b id="kv">3000 K</b></span><input class="kelvin" type="range" id="kelvin" min="2700" max="6500" step="100" value="3000"></label>
+      <label class="rng"><span class="row">Яскравість <b id="bv">80%</b></span><input type="range" id="bright" min="10" max="100" value="80"></label>
+    </div>
+    <div class="buy">
+      <div class="price"><b id="price">3 900 ₴</b><small>доставка 1–3 дні</small></div>
+      <button class="cta" id="buy">Додати в кошик</button>
+      <p class="ok" id="ok" aria-live="polite">Гарантія 3 роки · повернення 14 днів</p>
+    </div>
+  </aside>
+</div>
+
+<section class="specs" aria-label="Характеристики">
+  <div><span class="mono">Світловий потік</span><b>800 лм</b><span>еквівалент 60 Вт</span></div>
+  <div><span class="mono">Індекс кольору</span><b>CRI 95</b><span>кольори як при денному світлі</span></div>
+  <div><span class="mono">Виліт</span><b>до 72 см</b><span>три шарніри з фрикціоном</span></div>
+  <div><span class="mono">Матеріал</span><b>Алюміній</b><span>порошкове фарбування</span></div>
+</section>
+<footer><span>ПРОМІНЬ — вигаданий бренд. Концепт для портфоліо.</span><span class="mono">Three.js · WebGL</span></footer>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const $ = s => document.querySelector(s);
+
+/* ---------- дані конфігуратора ---------- */
+const COLORS = [["Графіт", "#2B2B2E"], ["Слонова кістка", "#E8E1D3"], ["Шавлія", "#8E9C86"], ["Індиго", "#2F3A6B"], ["Вогняний", "#C8462E"]];
+const FINISH = [["Матовий", "+0 ₴", 0, { metalness: .1, roughness: .55 }], ["Латунь", "+600 ₴", 600, { color: "#C9A25B", metalness: 1, roughness: .28 }], ["Хром", "+400 ₴", 400, { color: "#D8DCE0", metalness: 1, roughness: .12 }]];
+const BASE = 3900;
+const state = { color: 0, finish: 0, a1: 40, a2: 55, a3: 35, kelvin: 3000, bright: 80, on: true };
+
+/* колірна температура → RGB (апроксимація Таннера Хелланда) */
+function kelvinToRGB(k) {
+  const t = k / 100; let r, g, b;
+  r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
+  g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+  b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  const c = v => Math.max(0, Math.min(255, v)) / 255;
+  return new THREE.Color(c(r), c(g), c(b));
+}
+
+/* ---------- сцена ---------- */
+const canvas = $("#c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#121110");
+scene.fog = new THREE.Fog("#121110", 14, 30);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .35;
+
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+camera.position.set(7.5, 5.2, 9);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 2.1, 0); controls.enableDamping = true; controls.dampingFactor = .06;
+controls.minDistance = 6; controls.maxDistance = 18; controls.maxPolarAngle = Math.PI * .49; controls.enablePan = false;
+controls.autoRotate = true; controls.autoRotateSpeed = .6;
+canvas.addEventListener("pointerdown", () => controls.autoRotate = false);
+
+scene.add(new THREE.HemisphereLight("#d9d3ff", "#2a2420", .25));
+const rim = new THREE.DirectionalLight("#9fb4ff", .5); rim.position.set(-6, 8, -6); scene.add(rim);
+
+// стіл
+const table = new THREE.Mesh(new THREE.CircleGeometry(14, 96), new THREE.MeshStandardMaterial({ color: "#2a2622", roughness: .85, metalness: 0 }));
+table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
+// предмети на столі, щоб світло було на чому показати
+const book = new THREE.Mesh(new THREE.BoxGeometry(2.4, .22, 1.7), new THREE.MeshStandardMaterial({ color: "#5b4a3a", roughness: .7 }));
+book.position.set(1.2, .11, 1.4); book.rotation.y = -.35; book.castShadow = book.receiveShadow = true; scene.add(book);
+const book2 = new THREE.Mesh(new THREE.BoxGeometry(2.1, .18, 1.5), new THREE.MeshStandardMaterial({ color: "#c9c2b4", roughness: .8 }));
+book2.position.set(1.25, .31, 1.35); book2.rotation.y = -.2; book2.castShadow = book2.receiveShadow = true; scene.add(book2);
+const mug = new THREE.Mesh(new THREE.CylinderGeometry(.32, .29, .7, 40, 1, true), new THREE.MeshStandardMaterial({ color: "#e9e4da", roughness: .35, side: THREE.DoubleSide }));
+mug.position.set(2.6, .35, -.4); mug.castShadow = true; scene.add(mug);
+
+/* ---------- лампа: ієрархія шарнірів ---------- */
+const body = new THREE.MeshStandardMaterial({ color: COLORS[0][1], metalness: .15, roughness: .45 });
+const shadeMat = new THREE.MeshStandardMaterial({ color: COLORS[0][1], side: THREE.DoubleSide, metalness: .1, roughness: .55 });
+const metal = new THREE.MeshStandardMaterial({ color: "#9a9a9e", metalness: 1, roughness: .3 });
+const cast = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+const lamp = new THREE.Group(); scene.add(lamp);
+const basePts = [[0, 0], [1.05, 0], [1.1, .06], [1.05, .2], [.35, .28], [.2, .34], [0, .34]].map(([x, y]) => new THREE.Vector2(x, y));
+lamp.add(cast(new THREE.Mesh(new THREE.LatheGeometry(basePts, 64), body)));
+const shoulder = new THREE.Group(); shoulder.position.y = .38; lamp.add(shoulder);
+shoulder.add(cast(new THREE.Mesh(new THREE.SphereGeometry(.16, 32, 16), metal)));
+const L1 = 2.5, L2 = 2.3;
+const arm1 = cast(new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, L1, 24), body)); arm1.position.y = L1 / 2; shoulder.add(arm1);
+const elbow = new THREE.Group(); elbow.position.y = L1; shoulder.add(elbow);
+elbow.add(cast(new THREE.Mesh(new THREE.SphereGeometry(.14, 32, 16), metal)));
+// пружина вздовж плеча — деталь, що робить лампу «справжньою»
+const springPts = []; for (let i = 0; i <= 200; i++) { const t = i / 200; springPts.push(new THREE.Vector3(Math.cos(t * 60) * .07 + .14, t * L1 * .7 + L1 * .12, Math.sin(t * 60) * .07)); }
+shoulder.add(cast(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(springPts), 400, .012, 6), metal)));
+const arm2 = cast(new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, L2, 24), body)); arm2.position.y = L2 / 2; elbow.add(arm2);
+const wrist = new THREE.Group(); wrist.position.y = L2; elbow.add(wrist);
+wrist.add(cast(new THREE.Mesh(new THREE.SphereGeometry(.12, 32, 16), metal)));
+const head = new THREE.Group(); wrist.add(head);
+const shadePts = [[.18, .55], [.22, .5], [.24, .3], [.55, -.15], [.78, -.5], [.8, -.55]].map(([x, y]) => new THREE.Vector2(x, y));
+const shade = cast(new THREE.Mesh(new THREE.LatheGeometry(shadePts, 64), shadeMat)); shade.position.y = -.1; head.add(shade);
+const bulbMat = new THREE.MeshStandardMaterial({ color: "#fff", emissive: "#ffd9a0", emissiveIntensity: 4 });
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(.2, 32, 16), bulbMat); bulb.position.y = -.42; head.add(bulb);
+const spot = new THREE.SpotLight("#ffd9a0", 60, 16, Math.PI / 4.2, .55, 1.6);
+spot.position.y = -.4; spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -.0008; spot.shadow.radius = 6;
+head.add(spot); const tgt = new THREE.Object3D(); tgt.position.y = -5; head.add(tgt); spot.target = tgt;
+const glow = new THREE.PointLight("#ffd9a0", 2, 3); glow.position.y = -.5; head.add(glow);
+
+/* ---------- застосування стану ---------- */
+const deg = d => d * Math.PI / 180;
+function apply() {
+  // кути шарнірів
+  // плече відхиляється назад від вертикалі, лікоть розкривається вперед,
+  // плафон компенсує обидва кути, щоб світити вниз із заданим нахилом
+  shoulder.rotation.z = deg(90 - state.a1);
+  elbow.rotation.z = -deg(180 - state.a2);
+  wrist.rotation.z = deg(state.a3) - shoulder.rotation.z - elbow.rotation.z;
+  // колір і покриття
+  const col = COLORS[state.color][1]; body.color.set(col);
+  const f = FINISH[state.finish][3]; shadeMat.color.set(f.color || col); shadeMat.metalness = f.metalness; shadeMat.roughness = f.roughness;
+  // світло
+  const c = kelvinToRGB(state.kelvin), k = state.on ? state.bright / 100 : 0;
+  spot.color.copy(c); glow.color.copy(c); bulbMat.emissive.copy(c);
+  spot.intensity = 70 * k; glow.intensity = 2.5 * k; bulbMat.emissiveIntensity = state.on ? 1 + 4 * k : 0;
+  renderer.toneMappingExposure = .75 + .4 * k;
+  const css = "#" + c.getHexString();
+  document.documentElement.style.setProperty("--light", state.on ? css : "#5a554e");
+  // підписи й ціна
+  $("#a1v").textContent = state.a1 + "°"; $("#a2v").textContent = state.a2 + "°"; $("#a3v").textContent = state.a3 + "°";
+  $("#kv").textContent = state.kelvin + " K"; $("#bv").textContent = state.bright + "%"; $("#kTitle").textContent = state.on ? state.kelvin + "K" : "вимк.";
+  $("#colorName").textContent = COLORS[state.color][0]; $("#finishPrice").textContent = FINISH[state.finish][1];
+  $("#price").textContent = (BASE + FINISH[state.finish][2]).toLocaleString("uk-UA").replace(/,/g, " ") + " ₴";
+}
+
+/* ---------- панель ---------- */
+$("#colors").innerHTML = COLORS.map(([n, c], i) => `<button class="sw" style="background:${c}" aria-label="${n}" aria-pressed="${i === state.color}" data-i="${i}"></button>`).join("");
+$("#finish").innerHTML = FINISH.map(([n, p], i) => `<button aria-pressed="${i === state.finish}" data-i="${i}">${n}<small>${p}</small></button>`).join("");
+$("#colors").addEventListener("click", e => { const b = e.target.closest(".sw"); if (!b) return; state.color = +b.dataset.i; $("#colors").querySelectorAll(".sw").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(); });
+$("#finish").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.finish = +b.dataset.i; $("#finish").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(); });
+["a1", "a2", "a3", "kelvin", "bright"].forEach(id => $("#" + id).addEventListener("input", e => { state[id] = +e.target.value; apply(); }));
+$("#power").addEventListener("click", e => { state.on = !state.on; e.currentTarget.setAttribute("aria-checked", state.on); apply(); });
+$("#buy").addEventListener("click", () => {
+  $("#ok").textContent = `Додано: P-01, ${COLORS[state.color][0].toLowerCase()}, плафон «${FINISH[state.finish][0].toLowerCase()}». (Демо — замовлення не створюється.)`;
+  $("#buy").textContent = "У кошику ✓"; setTimeout(() => $("#buy").textContent = "Додати в кошик", 1800);
+});
+// клік по плафону вмикає/вимикає світло
+const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let downAt = 0;
+canvas.addEventListener("pointerdown", () => downAt = performance.now());
+canvas.addEventListener("pointerup", e => {
+  if (performance.now() - downAt > 250) return;
+  const r = canvas.getBoundingClientRect(); p.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(p, camera); if (ray.intersectObjects([shade, bulb]).length) $("#power").click();
+});
+
+/* ---------- цикл ---------- */
+function resize() { const r = canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize(); apply();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+requestAnimationFrame(() => $("#loading").classList.add("off"));
+</script>
+</body>
+</html>

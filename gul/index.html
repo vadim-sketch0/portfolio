@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ГУЛ 2027 — фестиваль електронної музики</title>
+<meta name="description" content="Вигаданий фестиваль для портфоліо. Три дні, три сцени, сорок два артисти. Лайнап, розклад і квитки.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#070708">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070708'/%3E%3Cpath d='M8 32h8l4-14 6 28 6-34 6 30 5-18 3 8h10' stroke='%23B79CFF' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400..900&family=Onest:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  /* Звук — головний матеріал: заголовок і фон реагують на ритм; далі — лайнап, розклад, квитки */
+  :root {
+    --bg: #070708; --bg2: #111114; --fg: #F2F0EA; --mute: #8C8A93; --line: rgba(242,240,234,.12);
+    --uv: #B79CFF;      /* ультрафіолет сцени */
+    --hot: #FFE14D;     /* «зараз», вибране */
+    --display: "Tektur", "Arial Narrow", sans-serif; --body: "Onest", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --gut: clamp(16px, 3vw, 40px);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); }
+  body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+  .mono { font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .mute { color: var(--mute); }
+
+  header { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: calc(18px + env(safe-area-inset-top, 0px)) var(--gut) 18px; mix-blend-mode: difference; }
+  .logo { font: 900 22px var(--display); letter-spacing: .06em; }
+  nav.top { display: flex; gap: 24px; }
+  .tk { background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 30px; mix-blend-mode: normal; }
+
+  /* hero */
+  .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; display: grid; align-content: end; padding: 0 var(--gut) clamp(24px, 4vh, 44px); }
+  #viz { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .big { position: relative; font: 900 clamp(120px, min(47vw, 66vh), 760px)/.78 var(--display); letter-spacing: -.04em; margin-left: -.04em; will-change: font-weight; mix-blend-mode: difference; }
+  .hero .meta { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 18px; }
+  .hero .meta b { display: block; font: 700 clamp(18px, 1.6vw, 24px) var(--display); }
+  .countdown { display: flex; gap: 14px; font: 700 clamp(18px, 1.6vw, 24px) var(--display); font-variant-numeric: tabular-nums; }
+  .countdown span small { font: 500 10px var(--mono); color: var(--mute); margin-left: 3px; }
+  .sound { position: absolute; top: 96px; right: var(--gut); display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 40px; padding: 10px 18px 10px 10px; background: rgba(7,7,8,.5); backdrop-filter: blur(8px); z-index: 2; }
+  .sound i { width: 34px; height: 34px; border-radius: 50%; background: var(--uv); display: grid; place-items: center; color: var(--bg); font-style: normal; font-size: 13px; }
+  .sound.on i { background: var(--hot); }
+
+  /* лайнап */
+  .lineup { padding: clamp(80px, 14vh, 160px) 0; overflow: hidden; }
+  .lineup .head, .tt .head, .tix .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 0 var(--gut); margin-bottom: 34px; flex-wrap: wrap; }
+  h2 { font: 900 clamp(48px, 8vw, 128px)/.85 var(--display); letter-spacing: -.03em; text-transform: uppercase; }
+  .row { white-space: nowrap; font: 800 clamp(44px, 7.4vw, 120px)/1.08 var(--display); text-transform: uppercase; letter-spacing: -.02em; will-change: transform; }
+  .row span { margin-right: .5em; transition: color .3s, font-weight .3s; }
+  .row span:hover { color: var(--uv); font-weight: 400; }
+  .row span::after { content: "✦"; font-weight: 400; color: var(--mute); margin-left: .5em; font-size: .5em; vertical-align: middle; }
+  .row.r2 { font-size: clamp(32px, 5vw, 80px); font-weight: 600; color: #cfcdd6; }
+  .row.r3 { font-size: clamp(22px, 3vw, 46px); font-weight: 500; color: var(--mute); }
+
+  /* цифри */
+  .nums { position: relative; height: 260vh; }
+  .nums .pin { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+  .nums .n { position: absolute; text-align: center; opacity: 0; }
+  .nums .n b { display: block; font: 900 clamp(120px, 30vw, 460px)/.8 var(--display); letter-spacing: -.05em; color: var(--uv); }
+  .nums .n span { font: 700 clamp(22px, 3vw, 44px) var(--display); text-transform: uppercase; }
+
+  /* розклад */
+  .tt { padding: clamp(80px, 12vh, 140px) 0; }
+  .tabs { display: flex; gap: 8px; padding: 0 var(--gut); margin-bottom: 22px; flex-wrap: wrap; align-items: center; }
+  .tabs button { border: 1px solid var(--line); border-radius: 30px; padding: 10px 18px; font: 700 15px var(--display); }
+  .tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+  .tabs .mine { margin-left: auto; color: var(--hot); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 var(--gut); }
+  .stage h3 { font: 800 22px var(--display); text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--fg); margin-bottom: 10px; }
+  .set { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: var(--bg2); border: 1px solid transparent; margin-bottom: 8px; transition: border-color .25s, background .25s; }
+  .set:hover { border-color: var(--line); }
+  .set b { font: 700 17px var(--display); display: block; }
+  .set small { color: var(--mute); font-size: 13px; }
+  .set .star { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); font-size: 17px; color: var(--mute); transition: .25s; }
+  .set.saved { border-color: rgba(255,225,77,.5); background: rgba(255,225,77,.06); }
+  .set.saved .star { background: var(--hot); color: var(--bg); border-color: var(--hot); }
+  .set.live { position: relative; }
+  .set.live::before { content: "наживо"; position: absolute; top: -8px; right: 12px; font: 500 10px var(--mono); text-transform: uppercase; background: var(--uv); color: var(--bg); padding: 2px 8px; border-radius: 10px; }
+
+  /* квитки */
+  .tix { padding: clamp(80px, 12vh, 140px) 0; }
+  .bar { margin: 0 var(--gut) 26px; display: grid; gap: 8px; }
+  .bar .track { height: 10px; border-radius: 5px; background: var(--bg2); overflow: hidden; }
+  .bar .track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--uv), var(--hot)); border-radius: 5px; transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 var(--gut); }
+  .tier { background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: grid; gap: 14px; align-content: start; position: relative; overflow: hidden; }
+  .tier h3 { font: 800 24px var(--display); text-transform: uppercase; }
+  .tier .p { font: 800 40px var(--display); letter-spacing: -.02em; }
+  .tier ul { list-style: none; display: grid; gap: 6px; color: #c9c7cf; font-size: 14px; }
+  .tier li::before { content: "→ "; color: var(--uv); }
+  .tier.sold { opacity: .45; }
+  .tier.sold::after { content: "Розпродано"; position: absolute; top: 22px; right: -38px; transform: rotate(35deg); background: var(--hot); color: var(--bg); font: 700 12px var(--display); padding: 4px 44px; text-transform: uppercase; }
+  .qty { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 30px; padding: 4px; }
+  .qty button { width: 38px; height: 38px; border-radius: 50%; font-size: 20px; }
+  .qty button:hover { background: var(--line); }
+  .qty b { font: 700 18px var(--display); font-variant-numeric: tabular-nums; }
+  .checkout { margin: 22px var(--gut) 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; border-top: 1px solid var(--fg); padding-top: 22px; }
+  .checkout b { font: 900 clamp(36px, 4vw, 56px) var(--display); font-variant-numeric: tabular-nums; }
+  .buy { background: var(--hot); color: var(--bg); padding: 18px 32px; border-radius: 40px; font: 800 18px var(--display); text-transform: uppercase; transition: transform .25s; }
+  .buy:hover { transform: scale(1.03); }
+  .buy:disabled { opacity: .35; transform: none; cursor: not-allowed; }
+  .ok { padding: 12px var(--gut) 0; color: var(--hot); min-height: 2em; }
+
+  footer { padding: 60px var(--gut) calc(30px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; color: var(--mute); font-size: 14px; }
+
+  @media (max-width: 900px) {
+    nav.top .hide-m { display: none; }
+    .hero .meta { grid-template-columns: 1fr 1fr; }
+    .sound { top: 84px; bottom: auto; left: var(--gut); right: auto; }
+    .grid { grid-template-columns: 1fr; }
+    .tiers { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) { .tiers { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .nums .n { opacity: 1; position: static; } .nums { height: auto; } .nums .pin { position: static; height: auto; display: grid; gap: 40px; padding: 80px 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">ГУЛ’27</a>
+  <nav class="top mono"><a href="#lineup" class="hide-m">Лайнап</a><a href="#tt" class="hide-m">Розклад</a><a href="#tix" class="tk">Квитки</a></nav>
+</header>
+
+<section class="hero">
+  <canvas id="viz" aria-hidden="true"></canvas>
+  <button class="sound mono" id="sound" aria-pressed="false"><i>▶</i><span id="soundTxt">Увімкнути звук</span></button>
+  <div class="big" id="big" aria-label="ГУЛ">ГУЛ</div>
+  <div class="meta">
+    <div><span class="mono mute">Коли</span><b>14—16.08.2027</b></div>
+    <div><span class="mono mute">Де</span><b>Київ, берег Дніпра</b></div>
+    <div><span class="mono mute">Склад</span><b>3 сцени · 42 артисти</b></div>
+    <div><span class="mono mute">До старту</span><div class="countdown" id="cd"></div></div>
+  </div>
+</section>
+
+<section class="lineup" id="lineup">
+  <div class="head"><h2>Лайнап</h2><span class="mono mute">Наведіть на ім’я · артисти вигадані</span></div>
+  <div class="row r1" id="r1"></div>
+  <div class="row r2" id="r2"></div>
+  <div class="row r3" id="r3"></div>
+</section>
+
+<section class="nums" aria-label="Фестиваль у цифрах">
+  <div class="pin">
+    <div class="n"><b>3</b><span>дні без перерви</span></div>
+    <div class="n"><b>42</b><span>артисти</span></div>
+    <div class="n"><b>72</b><span>години звуку</span></div>
+    <div class="n"><b>0</b><span>годин сну (рекомендовано)</span></div>
+  </div>
+</section>
+
+<section class="tt" id="tt">
+  <div class="head"><h2>Розклад</h2><span class="mono mute">Зірочка — додати в мій розклад</span></div>
+  <div class="tabs" role="tablist" id="days"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="tix" id="tix">
+  <div class="head"><h2>Квитки</h2><span class="mono mute">Ціни зростуть 1 березня</span></div>
+  <div class="bar"><div class="mono" style="display:flex;justify-content:space-between"><span>Продано квитків</span><span id="soldPct">0%</span></div><div class="track"><i id="soldBar"></i></div></div>
+  <div class="tiers" id="tiers"></div>
+  <div class="checkout"><div><span class="mono mute">Разом</span><br><b id="total">0 ₴</b></div><button class="buy" id="buy" disabled>Оформити</button></div>
+  <p class="ok" id="ok" aria-live="polite"></p>
+</section>
+
+<footer><span>ГУЛ — вигаданий фестиваль. Концепт для портфоліо.</span><span class="mono">WebAudio · Canvas · GSAP</span></footer>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const uah = n => n.toLocaleString("uk-UA").replace(/,/g, " ") + " ₴";
+
+/* ---------- звук: синтезований техно-луп 124 BPM ---------- */
+const BPM = 124, SPB = 60 / BPM;
+let ctx, master, analyser, playing = false, nextT = 0, step = 0, timer, freq;
+function initAudio() {
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = .0001;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  analyser = ctx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = .78;
+  master.connect(comp).connect(analyser).connect(ctx.destination);
+  freq = new Uint8Array(analyser.frequencyBinCount);
+}
+const noiseBuf = () => { const b = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+let nb;
+function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+  g.gain.setValueAtTime(1.1, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.connect(g).connect(master); o.start(t); o.stop(t + .5); }
+function hat(t, open) { const s = ctx.createBufferSource(); s.buffer = nb; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 8000;
+  const g = ctx.createGain(); g.gain.setValueAtTime(open ? .22 : .13, t); g.gain.exponentialRampToValueAtTime(.001, t + (open ? .22 : .05)); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + .3); }
+function clap(t) { const s = ctx.createBufferSource(); s.buffer = nb; const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = .8;
+  const g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); [0, .012, .024].forEach(d => { g.gain.setValueAtTime(.45, t + d); g.gain.exponentialRampToValueAtTime(.05, t + d + .01); });
+  g.gain.exponentialRampToValueAtTime(.001, t + .2); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + .3); }
+const BASS = [0, 0, 12, 0, 0, 7, 0, 10, 0, 0, 12, 0, 3, 0, 7, 5];
+function bass(t, n) { if (BASS[n] === null) return; const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = "sawtooth"; o.frequency.value = 55 * Math.pow(2, BASS[n] / 12); f.type = "lowpass"; f.Q.value = 9;
+  f.frequency.setValueAtTime(260 + 900 * (.5 + .5 * Math.sin(ctx.currentTime / 3)), t); f.frequency.exponentialRampToValueAtTime(120, t + .12);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.28, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .16);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + .2); }
+function schedule() {
+  while (nextT < ctx.currentTime + .12) {
+    const n = step % 16;
+    if (n % 4 === 0) kick(nextT);
+    if (n % 4 === 2) hat(nextT, true); else hat(nextT, false);
+    if (n === 4 || n === 12) clap(nextT);
+    if (n % 2 === 1 || n === 0) bass(nextT, n);
+    nextT += SPB / 4; step++;
+  }
+}
+$("#sound").addEventListener("click", () => {
+  if (!ctx) { initAudio(); nb = noiseBuf(); }
+  playing = !playing; ctx.resume();
+  const t = ctx.currentTime;
+  master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(Math.max(.0001, master.gain.value), t);
+  master.gain.exponentialRampToValueAtTime(playing ? .7 : .0001, t + .6);
+  if (playing) { nextT = t + .05; timer = setInterval(schedule, 25); } else setTimeout(() => { if (!playing) clearInterval(timer); }, 700);
+  $("#sound").classList.toggle("on", playing); $("#sound").setAttribute("aria-pressed", playing);
+  $("#sound i").textContent = playing ? "❚❚" : "▶"; $("#soundTxt").textContent = playing ? "Вимкнути звук" : "Увімкнути звук";
+});
+
+/* ---------- візуалізатор + «дихання» заголовка ---------- */
+const cv = $("#viz"), x = cv.getContext("2d"); let W, H;
+const fit = () => { const d = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
+addEventListener("resize", fit); fit();
+let energy = 0;
+function bands() {
+  if (playing && analyser) { analyser.getByteFrequencyData(freq); return freq; }
+  // без звуку — імітація ритму 124 BPM, щоб сцена не була мертвою
+  const t = performance.now() / 1000, ph = (t / SPB) % 1, kickE = Math.exp(-ph * 7), arr = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) arr[i] = Math.max(0, 255 * (i < 12 ? kickE : .35 * Math.abs(Math.sin(t * 2 + i * .21)) * Math.exp(-i / 140) + .15 * Math.exp(-((t * 4) % 1) * 9) * (i > 160)));
+  return arr;
+}
+function draw() {
+  const f = bands(); let lo = 0; for (let i = 1; i < 10; i++) lo += f[i]; lo /= 9 * 255;
+  energy += (lo - energy) * .35;
+  x.fillStyle = "rgba(7,7,8,.28)"; x.fillRect(0, 0, W, H);
+  const cx = W * .5, cy = H * .42, R = Math.min(W, H) * (.2 + energy * .05), n = 128;
+  // радіальні смуги
+  for (let i = 0; i < n; i++) {
+    const v = f[Math.floor(i / n * 180) + 2] / 255, a = i / n * Math.PI * 2 - Math.PI / 2, len = 10 + v * Math.min(W, H) * .32;
+    x.strokeStyle = `hsla(${255 + v * 40}, 95%, ${55 + v * 25}%, ${.25 + v * .75})`; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.lineTo(cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len)); x.stroke();
+  }
+  // осцилограф поперек
+  x.strokeStyle = `rgba(255,225,77,${.25 + energy * .6})`; x.lineWidth = 1.5; x.beginPath();
+  for (let i = 0; i <= 160; i++) { const X = i / 160 * W, Y = H * .42 + Math.sin(i * .22 + performance.now() / 180) * (8 + energy * 70) * Math.sin(i / 160 * Math.PI); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }
+  x.stroke();
+  $("#big").style.fontWeight = Math.round(400 + energy * 500);
+  $("#big").style.transform = `scale(${1 + energy * .025})`;
+  requestAnimationFrame(draw);
+}
+if (!reduce) requestAnimationFrame(draw); else { $("#big").style.fontWeight = 900; }
+
+/* ---------- зворотний відлік ---------- */
+const START = new Date("2027-08-14T16:00:00+03:00");
+function cd() {
+  let s = Math.max(0, (START - Date.now()) / 1000); const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60), sec = Math.floor(s - m * 60);
+  $("#cd").innerHTML = [[d, "д"], [h, "г"], [m, "хв"], [sec, "с"]].map(([v, u]) => `<span>${String(v).padStart(2, "0")}<small>${u}</small></span>`).join("");
+}
+cd(); setInterval(cd, 1000);
+
+/* ---------- лайнап (вигадані артисти) ---------- */
+const L1 = ["Тиха Фаза", "Nord Sigil", "Колапс", "Mira Volt", "Ехо Степу"];
+const L2 = ["Сіра Зона", "Dvir", "Плазма Тіні", "Ocean Lane", "Розряд", "Katrin Ost", "Мідь", "Low Orbit"];
+const L3 = ["Вузол", "Arka", "Блік", "Sol Sub", "Нічна Зміна", "Ферма Ритму", "Teo Raw", "Кварц", "Mono Dama", "Шум Міста", "Velo", "Тремоло"];
+const rowHtml = arr => (arr.map(a => `<span>${a}</span>`).join("")).repeat(2);
+$("#r1").innerHTML = rowHtml(L1); $("#r2").innerHTML = rowHtml(L2); $("#r3").innerHTML = rowHtml(L3);
+
+/* ---------- розклад ---------- */
+const STAGES = ["Головна", "Бункер", "Пляж"];
+const DAYS = ["Пт 14", "Сб 15", "Нд 16"];
+const pool = [...L1, ...L2, ...L3];
+const SETS = DAYS.map((_, d) => STAGES.map((_, s) => [0, 1, 2, 3].map(k => { const h = 18 + k * 2 + (s === 2 ? -2 : 0); return { id: `${d}-${s}-${k}`, time: `${String(h).padStart(2, "0")}:00`, artist: pool[(d * 12 + s * 4 + k * 5) % pool.length], genre: ["техно", "хаус", "ембієнт", "брейкс", "електро"][(d + s + k) % 5] }; })));
+let day = 0, saved; try { saved = new Set(JSON.parse(localStorage.getItem("gul_saved")) || []); } catch (_) { saved = new Set(); }
+const persist = () => { try { localStorage.setItem("gul_saved", JSON.stringify([...saved])); } catch (_) {} };
+function renderTT() {
+  $("#days").innerHTML = DAYS.map((d, i) => `<button role="tab" aria-selected="${i === day}" data-d="${i}">${d}</button>`).join("") + `<span class="mono mine">Мій розклад: ${saved.size}</span>`;
+  $("#grid").innerHTML = STAGES.map((st, s) => `<div class="stage"><h3>${st}<span class="mono mute">сцена ${s + 1}</span></h3>${SETS[day][s].map((x, k) =>
+    `<div class="set${saved.has(x.id) ? " saved" : ""}${day === 0 && s === 0 && k === 1 ? " live" : ""}"><span class="mono">${x.time}</span><span><b>${x.artist}</b><small>${x.genre}</small></span><button class="star" data-id="${x.id}" aria-label="${saved.has(x.id) ? "Прибрати з" : "Додати в"} мій розклад">★</button></div>`).join("")}</div>`).join("");
+}
+$("#days").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; day = +b.dataset.d; renderTT(); });
+$("#grid").addEventListener("click", e => { const b = e.target.closest(".star"); if (!b) return; const id = b.dataset.id; saved.has(id) ? saved.delete(id) : saved.add(id); persist(); renderTT(); });
+renderTT();
+
+/* ---------- квитки ---------- */
+const TIERS = [{ n: "Ранній", p: 1400, sold: true, f: ["3 дні", "усі сцени"] }, { n: "Стандарт", p: 2200, f: ["3 дні", "усі сцени", "повернення до 1.07"] },
+  { n: "VIP", p: 5800, f: ["окремий вхід", "тераса біля Головної", "бар без черг"] }, { n: "Кемпінг", p: 900, f: ["місце для намету", "душ і зарядки", "лише разом із квитком"] }];
+const q = TIERS.map(() => 0);
+$("#tiers").innerHTML = TIERS.map((t, i) => `<div class="tier${t.sold ? " sold" : ""}"><h3>${t.n}</h3><div class="p">${uah(t.p)}</div><ul>${t.f.map(x => `<li>${x}</li>`).join("")}</ul>
+  <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Менше" ${t.sold ? "disabled" : ""}>−</button><b id="q${i}">0</b><button data-i="${i}" data-d="1" aria-label="Більше" ${t.sold ? "disabled" : ""}>+</button></div></div>`).join("");
+$("#tiers").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]"); if (!b) return; const i = +b.dataset.i;
+  q[i] = Math.max(0, Math.min(8, q[i] + +b.dataset.d)); $("#q" + i).textContent = q[i];
+  const total = q.reduce((s, v, k) => s + v * TIERS[k].p, 0); $("#total").textContent = uah(total);
+  $("#buy").disabled = !q.slice(0, 3).some(Boolean);
+  $("#ok").textContent = q[3] && !q.slice(0, 3).some(Boolean) ? "Кемпінг продається лише разом із квитком на фестиваль." : "";
+});
+$("#buy").addEventListener("click", () => { $("#ok").textContent = `Замовлення на ${q.reduce((a, b) => a + b, 0)} квитк. сформовано. (Демо — оплата не проводиться.)`; });
+new IntersectionObserver(([e]) => { if (e.isIntersecting) { $("#soldBar").style.width = "88%"; let v = 0; const iv = setInterval(() => { v = Math.min(88, v + 2); $("#soldPct").textContent = v + "%"; if (v >= 88) clearInterval(iv); }, 30); } }, { threshold: .4 }).observe($(".bar"));
+
+/* ---------- скрол-анімації ---------- */
+if (!reduce && window.gsap) {
+  gsap.registerPlugin(ScrollTrigger);
+  [["#r1", -25], ["#r2", 18], ["#r3", -12]].forEach(([s, p]) => gsap.fromTo(s, { xPercent: p > 0 ? -p : 0 }, { xPercent: p > 0 ? 0 : p, ease: "none", scrollTrigger: { trigger: ".lineup", start: "top bottom", end: "bottom top", scrub: true } }));
+  const ns = $$(".nums .n"), tl = gsap.timeline({ scrollTrigger: { trigger: ".nums", start: "top top", end: "bottom bottom", scrub: true } });
+  ns.forEach((n, i) => { tl.fromTo(n, { opacity: 0, scale: .6, filter: "blur(20px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1 }); if (i < ns.length - 1) tl.to(n, { opacity: 0, scale: 1.4, filter: "blur(16px)", duration: 1 }); });
+}
+</script>
+</body>
+</html>

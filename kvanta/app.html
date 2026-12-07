@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кабінет — KVANTA</title>
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#F5F7FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1726'/%3E%3Cpath d='M18 46V18h7v11l11-11h9L33 30l13 16h-9l-9-11-3 3v8z' fill='%2300B386'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Кабінет: бічна навігація, зверху підсумок, далі деталі. Числа — моноширинні, стан — кольорові позначки */
+  :root { --bg: #F5F7FA; --card: #fff; --ink: #0E1726; --ink2: #475467; --mute: #8A94A6; --line: #E3E8EF;
+    --mint: #00B386; --mint-soft: #E3F7F0; --amber: #F2A93B; --amber-soft: #FFF5E3; --red: #E5484D; --red-soft: #FDECEC; --blue: #4C6FFF;
+    --display: "Manrope", system-ui, sans-serif; --body: "Golos Text", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; color-scheme: light; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .mute { color: var(--mute); }
+
+  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100svh; }
+  nav.side { background: var(--ink); color: #C9D2DF; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100svh; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 800 18px var(--display); color: #fff; letter-spacing: .04em; padding: 0 10px 22px; }
+  .logo svg { width: 28px; height: 28px; }
+  nav.side a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; font-weight: 500; transition: background .2s; }
+  nav.side a:hover { background: rgba(255,255,255,.06); }
+  nav.side a[aria-current="page"] { background: rgba(0,179,134,.16); color: #fff; }
+  nav.side a svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  nav.side .badge { margin-left: auto; background: var(--red); color: #fff; font: 600 11px var(--mono); border-radius: 10px; padding: 1px 7px; }
+  .me { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+  .me i { width: 34px; height: 34px; border-radius: 10px; background: var(--mint); display: grid; place-items: center; color: #fff; font: 700 14px var(--display); font-style: normal; }
+  .me b { display: block; color: #fff; font-size: 14px; }
+  .me small { font-size: 12px; }
+
+  main { padding: 26px clamp(16px, 3vw, 36px) 60px; min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .top h1 { font: 800 30px var(--display); letter-spacing: -.02em; }
+  .top .acts { display: flex; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 11px 16px; font-weight: 600; background: var(--ink); color: #fff; transition: transform .2s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.mint { background: var(--mint); }
+  .btn.line { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  select.sel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-width: 0; }
+  .kpi .l { font-size: 13px; color: var(--ink2); display: flex; justify-content: space-between; align-items: center; }
+  .kpi b { display: block; font: 700 26px var(--mono); letter-spacing: -.02em; margin: 8px 0 6px; }
+  .pill { font: 600 12px var(--mono); padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+  .pill.up { background: var(--mint-soft); color: #00835F; }
+  .pill.warn { background: var(--amber-soft); color: #A66A00; }
+  .pill.bad { background: var(--red-soft); color: #B42318; }
+  .pill.gray { background: #EEF1F5; color: var(--ink2); }
+  .meter { height: 8px; border-radius: 4px; background: #EEF1F5; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 4px; background: var(--mint); }
+  .row2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card h2 { font: 700 16px var(--display); display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 6px 10px; flex-wrap: wrap; }
+  canvas { width: 100%; display: block; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .cal { display: grid; gap: 8px; }
+  .cal div { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+  .cal div.soon { border-color: var(--amber); background: var(--amber-soft); }
+  .cal .d { text-align: center; font: 700 20px var(--display); line-height: 1; }
+  .cal .d small { display: block; font: 500 11px var(--body); color: var(--ink2); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 600 12px var(--body); color: var(--mute); text-transform: uppercase; letter-spacing: .04em; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th button { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; gap: 4px; }
+  th button[data-dir="asc"]::after { content: "↑"; } th button[data-dir="desc"]::after { content: "↓"; }
+  td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr { cursor: pointer; transition: background .15s; }
+  tbody tr:hover { background: #F8FAFC; }
+  td.amt { text-align: right; font: 500 14px var(--mono); white-space: nowrap; }
+  td.amt.in { color: #00835F; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .who i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; font: 700 13px var(--display); font-style: normal; flex: none; }
+  .who b { display: block; font-weight: 600; }
+  .who small { color: var(--mute); font-size: 12px; }
+  .tw { overflow-x: auto; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .search { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+  .search input { border: 0; outline: none; padding: 11px 0; flex: 1; min-width: 0; background: none; }
+  .seg { display: flex; background: #EEF1F5; border-radius: 10px; padding: 3px; }
+  .seg button { padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--ink2); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(14,23,38,.08); }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; font-size: 13px; color: var(--ink2); }
+  .pager button { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--card); }
+  .pager button:disabled { opacity: .4; cursor: default; }
+  .empty { text-align: center; padding: 40px; color: var(--mute); }
+
+  /* бокова панель і модалка */
+  .veil { position: fixed; inset: 0; background: rgba(14,23,38,.35); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .veil.on { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); background: var(--card); z-index: 41; transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1); padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+  .drawer.on { transform: none; }
+  .drawer .big { font: 700 34px var(--mono); }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 10px 14px; font-size: 14px; }
+  .kv dt { color: var(--mute); }
+  .modal { position: fixed; inset: 0; z-index: 42; display: grid; place-items: center; padding: 16px; pointer-events: none; }
+  .modal .box { pointer-events: auto; width: min(980px, 100%); max-height: calc(100svh - 32px); overflow: auto; background: var(--card); border-radius: 20px; display: grid; grid-template-columns: 1fr 1fr; transform: translateY(20px) scale(.98); opacity: 0; transition: .3s cubic-bezier(.2,.8,.2,1); }
+  .modal.on .box { transform: none; opacity: 1; }
+  .modal form { padding: 24px; display: grid; gap: 14px; align-content: start; }
+  .modal label { display: grid; gap: 6px; font-size: 13px; color: var(--ink2); }
+  .modal input, .modal select { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; background: var(--card); }
+  .modal input:focus { border-color: var(--mint); }
+  .items { display: grid; gap: 8px; }
+  .item { display: grid; grid-template-columns: 1fr 70px 110px 30px; gap: 8px; align-items: center; }
+  .item button { color: var(--mute); font-size: 18px; }
+  .preview { background: #F1F4F8; padding: 24px; border-radius: 0 20px 20px 0; }
+  .doc { background: #fff; border-radius: 6px; box-shadow: 0 20px 40px -20px rgba(14,23,38,.35); padding: 28px; font-size: 12px; min-height: 100%; display: grid; gap: 14px; align-content: start; }
+  .doc h3 { font: 800 20px var(--display); display: flex; justify-content: space-between; align-items: baseline; }
+  .doc table td, .doc table th { padding: 6px 4px; font-size: 12px; }
+  .doc .tot { text-align: right; font: 700 18px var(--mono); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; z-index: 50; opacity: 0; transition: .3s; font-weight: 500; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .tax { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tax .card b { font: 700 24px var(--mono); display: block; margin: 8px 0; }
+
+  @media (max-width: 1100px) { .kpis, .tax { grid-template-columns: 1fr 1fr; } .row2 { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    nav.side { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; flex-direction: row; justify-content: space-around; padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 30; }
+    nav.side .logo, nav.side .me, nav.side .lbl, nav.side .badge { display: none; }
+    nav.side a { flex-direction: column; gap: 2px; font-size: 11px; padding: 8px; }
+    main { padding-bottom: 100px; }
+    .kpis, .tax { grid-template-columns: 1fr; }
+    .modal .box { grid-template-columns: 1fr; } .preview { border-radius: 0 0 20px 20px; }
+    td.hide-m, th.hide-m { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Розділи кабінету">
+    <a href="index.html" class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1d2a40"/><path d="M18 46V18h7v11l11-11h9L33 30l13 16h-9l-9-11-3 3v8z" fill="#00B386"/></svg>KVANTA</a>
+    <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg><span class="lbl">Огляд</span></a>
+    <a href="#income" data-v="income"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg><span class="lbl">Надходження</span></a>
+    <a href="#invoices" data-v="invoices"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 18h4"/></svg><span class="lbl">Рахунки</span><span class="badge" id="overdueN">0</span></a>
+    <a href="#taxes" data-v="taxes"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span class="lbl">Податки</span></a>
+    <div class="me"><i>ОК</i><span><b>Олена Коваль</b><small>ФОП 3 група · демо</small></span></div>
+  </nav>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal" aria-hidden="true"><div class="box" role="dialog" aria-modal="true" aria-labelledby="invT"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const uah = n => Math.round(n).toLocaleString("uk-UA").replace(/,/g, " ") + " ₴";
+const MONTHS = ["січ", "лют", "бер", "кві", "тра", "чер", "лип", "сер", "вер", "жов", "лис", "гру"];
+
+/* ---------- демо-дані (детерміновані) ---------- */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const CLIENTS = [["Студія «Обрій»", "#6C7BFF", "Дизайн"], ["Агенція «Вектор»", "#E5537A", "Розробка"], ["Кав’ярня «Ранок»", "#00B386", "Фото"], ["Онлайн-школа «Крок»", "#3BA7F2", "Відео"],
+  ["ТОВ «Приклад»", "#8A63D2", "Консультації"], ["Клієнт з Польщі", "#F2A93B", "Переклади"], ["Бюро «Лінія»", "#0E9F9A", "Дизайн"]];
+const TX = [];
+for (let i = 0; i < 64; i++) {
+  const c = CLIENTS[Math.floor(rnd() * CLIENTS.length)], d = new Date(2026, 11, 7 - Math.floor(i * 5.4 + rnd() * 4));
+  TX.push({ id: "TX" + (1000 + i), date: d, client: c[0], color: c[1], cat: c[2], amount: Math.round((2 + rnd() * 22) * 500), purpose: ["Оплата за договором", "Оплата рахунку", "Передплата", "Оплата послуг"][i % 4] + " №" + (240 + i) });
+}
+const INV = [["Студія «Обрій»", 18000, "paid"], ["Агенція «Вектор»", 32500, "wait"], ["ТОВ «Приклад»", 9000, "overdue"], ["Онлайн-школа «Крок»", 14000, "wait"], ["Бюро «Лінія»", 22000, "paid"], ["Кав’ярня «Ранок»", 6500, "overdue"], ["Клієнт з Польщі", 11200, "paid"]]
+  .map(([client, sum, st], i) => ({ no: "РХ-" + (118 - i), client, sum, st, date: new Date(2026, 11, 5 - i * 6), color: CLIENTS.find(c => c[0] === client)[1] }));
+const LIMIT = 9336000; // ліміт 3 групи — демо-значення
+const yearIncome = 2 * TX.reduce((s, t) => s + t.amount, 0) + 1400000;
+const fmtD = d => d.toLocaleDateString("uk-UA", { day: "numeric", month: "short" });
+const ST = { paid: ["Оплачено", "up"], wait: ["Очікує", "warn"], overdue: ["Прострочено", "bad"] };
+$("#overdueN").textContent = INV.filter(i => i.st === "overdue").length;
+
+/* ---------- маршрутизація ---------- */
+const VIEWS = { overview, income, invoices, taxes };
+function route() {
+  const v = (location.hash.slice(1) || "overview"); const fn = VIEWS[v] || overview;
+  $$("nav.side a[data-v]").forEach(a => a.dataset.v === (VIEWS[v] ? v : "overview") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  fn(); scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2400); };
+const who = t => `<span class="who"><i style="background:${t.color}">${t.client.replace(/[«»]/g, "").split(" ").pop()[0]}</i><span><b>${t.client}</b><small>${t.cat || ""}</small></span></span>`;
+
+/* ---------- Огляд ---------- */
+function overview() {
+  const q = TX.filter(t => t.date >= new Date(2026, 9, 1)), qs = q.reduce((s, t) => s + t.amount, 0), res = qs * .05;
+  const lim = yearIncome / LIMIT * 100;
+  $("#view").innerHTML = `
+    <div class="top"><div><span class="mute">Доброго дня, Олено 👋</span><h1>Огляд · IV квартал</h1></div>
+      <div class="acts"><button class="btn line" onclick="location.hash='income'">Усі надходження</button><button class="btn mint" id="newInv">+ Новий рахунок</button></div></div>
+    <div class="kpis">
+      <div class="card kpi"><span class="l">Дохід за квартал <span class="pill up">+12%</span></span><b>${uah(qs)}</b><span class="mute">${q.length} надходжень</span></div>
+      <div class="card kpi"><span class="l">Податковий резерв <span class="pill gray">5%</span></span><b>${uah(res)}</b><span class="mute">відкладено автоматично</span></div>
+      <div class="card kpi"><span class="l">Ліміт 3 групи <span class="pill ${lim > 90 ? "bad" : lim > 75 ? "warn" : "up"}">${lim.toFixed(0)}%</span></span><b>${uah(yearIncome)}</b><div class="meter"><i style="width:${lim}%"></i></div></div>
+      <div class="card kpi"><span class="l">Наступний платіж <span class="pill warn">через 42 дні</span></span><b>19 лют</b><span class="mute">єдиний податок за IV кв.</span></div>
+    </div>
+    <div class="row2">
+      <div class="card"><h2>Дохід по місяцях<span class="legend"><span><i style="background:var(--mint)"></i>надходження</span><span><i style="background:var(--amber)"></i>резерв</span></span></h2><canvas id="ch" height="260"></canvas></div>
+      <div class="card"><h2>Податковий календар</h2><div class="cal">
+        ${[["09", "лют", "Декларація за 2026 рік", "soon"], ["19", "лют", "Єдиний податок за IV кв.", "soon"], ["19", "кві", "Єдиний податок за I кв.", ""], ["20", "кві", "ЄСВ за I кв.", ""]].map(([d, m, t, s]) => `<div class="${s}"><span class="d">${d}<small>${m}</small></span><span>${t}</span><span class="pill ${s ? "warn" : "gray"}">${s ? "скоро" : "заплановано"}</span></div>`).join("")}</div></div>
+    </div>
+    <div class="card"><h2>Останні надходження <a href="#income" class="mute" style="font:500 14px var(--body)">Усі →</a></h2><div class="tw">${txTable(TX.slice(0, 6))}</div></div>`;
+  chart(); $("#newInv").onclick = newInvoice; bindRows(TX.slice(0, 6));
+}
+function chart() {
+  const c = $("#ch"), d = Math.min(devicePixelRatio, 2), w = c.clientWidth, h = 260, x = c.getContext("2d"); c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0);
+  const by = Array(12).fill(0); TX.forEach(t => by[t.date.getMonth()] += t.amount); by.forEach((v, i) => by[i] = v + 60000 + (i * 7919 % 30000));
+  const max = Math.max(...by) * 1.15, bw = (w - 50) / 12, Y = v => h - 26 - v / max * (h - 46);
+  x.font = "11px 'JetBrains Mono', monospace"; x.fillStyle = "#8A94A6"; x.strokeStyle = "#E3E8EF";
+  for (let g = 0; g <= 4; g++) { const v = max / 4 * g; x.beginPath(); x.moveTo(44, Y(v)); x.lineTo(w, Y(v)); x.stroke(); x.fillText(Math.round(v / 1000) + "к", 0, Y(v) + 4); }
+  by.forEach((v, i) => {
+    const X = 50 + i * bw + bw * .18, bwi = bw * .64, cur = i === 11;
+    x.fillStyle = cur ? "#00B386" : "#BFEBDD"; const y = Y(v); x.beginPath(); x.roundRect(X, y, bwi, h - 26 - y, [6, 6, 2, 2]); x.fill();
+    x.fillStyle = "#F2A93B"; const yr = Y(v * .05 * 4); x.fillRect(X, yr, bwi, 3);
+    x.fillStyle = cur ? "#0E1726" : "#8A94A6"; x.textAlign = "center"; x.fillText(MONTHS[i], X + bwi / 2, h - 8); x.textAlign = "left";
+  });
+}
+function txTable(rows) {
+  return `<table><thead><tr><th>Платник</th><th class="hide-m">Призначення</th><th>Дата</th><th style="text-align:right">Сума</th></tr></thead><tbody>${rows.length ? rows.map(t =>
+    `<tr data-id="${t.id}"><td>${who(t)}</td><td class="hide-m mute">${t.purpose}</td><td class="num mute">${fmtD(t.date)}</td><td class="amt in">+${uah(t.amount)}</td></tr>`).join("") : `<tr><td colspan="4" class="empty">Нічого не знайдено. Спробуйте інший запит.</td></tr>`}</tbody></table>`;
+}
+function bindRows(rows) { $$("#view tbody tr[data-id]").forEach(tr => tr.onclick = () => openTx(TX.find(t => t.id === tr.dataset.id))); }
+function openTx(t) {
+  $("#drawer").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill up">Зараховано</span><button class="btn line" id="dc">Закрити</button></div>
+    <div><span class="mute">Сума</span><div class="big" style="color:#00835F">+${uah(t.amount)}</div></div>${who(t)}
+    <dl class="kv"><dt>Дата</dt><dd class="num">${t.date.toLocaleDateString("uk-UA")}</dd><dt>Призначення</dt><dd>${t.purpose}</dd><dt>Категорія</dt><dd>${t.cat}</dd><dt>У резерв (5%)</dt><dd class="num">${uah(t.amount * .05)}</dd><dt>Книга обліку</dt><dd>рядок №${parseInt(t.id.slice(2)) - 960} · внесено автоматично</dd></dl>
+    <button class="btn line" onclick="toast('Квитанцію завантажено (демо)')">Квитанція PDF</button>`;
+  openSide(); $("#dc").onclick = closeAll;
+}
+const openSide = () => { $("#drawer").classList.add("on"); $("#veil").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); };
+function closeAll() { $("#drawer").classList.remove("on"); $("#veil").classList.remove("on"); $("#modal").classList.remove("on"); $("#drawer").setAttribute("aria-hidden", "true"); $("#modal").setAttribute("aria-hidden", "true"); }
+$("#veil").onclick = closeAll; addEventListener("keydown", e => e.key === "Escape" && closeAll());
+
+/* ---------- Надходження: пошук, фільтр, сортування, сторінки ---------- */
+const st = { q: "", cat: "Усі", sort: "date", dir: "desc", page: 0 };
+function income() {
+  const cats = ["Усі", ...new Set(CLIENTS.map(c => c[2]))];
+  $("#view").innerHTML = `<div class="top"><h1>Надходження</h1><div class="acts"><button class="btn line" onclick="toast('Книгу обліку експортовано в Excel (демо)')">Експорт книги</button></div></div>
+    <div class="filters"><label class="search"><span class="mute">⌕</span><input id="q" placeholder="Пошук: платник або призначення" value="${st.q}" aria-label="Пошук"></label>
+      <div class="seg" role="group" aria-label="Категорія">${cats.map(c => `<button aria-pressed="${c === st.cat}" data-c="${c}">${c}</button>`).join("")}</div></div>
+    <div class="card"><div class="tw" id="tbl"></div><div class="pager" id="pager"></div></div>`;
+  $("#q").addEventListener("input", e => { st.q = e.target.value; st.page = 0; draw(); });
+  $(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.cat = b.dataset.c; st.page = 0; $$(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  draw();
+  function draw() {
+    const q = st.q.trim().toLowerCase();
+    let rows = TX.filter(t => (st.cat === "Усі" || t.cat === st.cat) && (!q || (t.client + " " + t.purpose).toLowerCase().includes(q)));
+    rows.sort((a, b) => (st.sort === "date" ? a.date - b.date : a.amount - b.amount) * (st.dir === "asc" ? 1 : -1));
+    const per = 10, pages = Math.max(1, Math.ceil(rows.length / per)); st.page = Math.min(st.page, pages - 1);
+    const view = rows.slice(st.page * per, st.page * per + per), sum = rows.reduce((s, t) => s + t.amount, 0);
+    $("#tbl").innerHTML = txTable(view).replace("<th>Дата</th>", `<th><button data-s="date" data-dir="${st.sort === "date" ? st.dir : ""}">Дата</button></th>`).replace(`<th style="text-align:right">Сума</th>`, `<th style="text-align:right"><button data-s="amount" data-dir="${st.sort === "amount" ? st.dir : ""}">Сума</button></th>`);
+    $("#pager").innerHTML = `<span>${rows.length} записів · разом <b class="num" style="color:var(--ink)">${uah(sum)}</b></span><span style="display:flex;gap:6px;align-items:center"><button id="pv" ${st.page ? "" : "disabled"}>←</button><span class="num">${st.page + 1}/${pages}</span><button id="nx" ${st.page < pages - 1 ? "" : "disabled"}>→</button></span>`;
+    $$("#tbl th button").forEach(b => b.onclick = () => { st.dir = st.sort === b.dataset.s && st.dir === "desc" ? "asc" : "desc"; st.sort = b.dataset.s; draw(); });
+    $("#pv").onclick = () => { st.page--; draw(); }; $("#nx").onclick = () => { st.page++; draw(); };
+    bindRows(view);
+  }
+}
+
+/* ---------- Рахунки ---------- */
+function invoices() {
+  $("#view").innerHTML = `<div class="top"><h1>Рахунки</h1><div class="acts"><button class="btn mint" id="newInv">+ Новий рахунок</button></div></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Номер</th><th>Клієнт</th><th class="hide-m">Дата</th><th>Статус</th><th style="text-align:right">Сума</th></tr></thead><tbody>
+    ${INV.map(i => `<tr data-no="${i.no}"><td class="num">${i.no}</td><td>${who(i)}</td><td class="num mute hide-m">${fmtD(i.date)}</td><td><span class="pill ${ST[i.st][1]}">${ST[i.st][0]}</span></td><td class="amt">${uah(i.sum)}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+  $("#newInv").onclick = newInvoice;
+  $$("#view tbody tr").forEach(tr => tr.onclick = () => { const i = INV.find(x => x.no === tr.dataset.no); toast(i.st === "overdue" ? `Нагадування ${i.client} надіслано (демо)` : `Рахунок ${i.no}: ${ST[i.st][0].toLowerCase()}`); });
+}
+function newInvoice() {
+  const items = [["Дизайн головної сторінки", 1, 12000]];
+  $("#modal .box").innerHTML = `<form id="inv" novalidate><h2 id="invT" style="font:800 22px var(--display)">Новий рахунок</h2>
+      <label>Клієнт<select id="ic">${CLIENTS.map(c => `<option>${c[0]}</option>`).join("")}</select></label>
+      <div class="items" id="items"></div><button type="button" class="btn line" id="addItem">+ Позиція</button>
+      <label>Оплатити до<input type="date" id="due" value="2026-12-21"></label>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn line" id="cancel">Скасувати</button><button class="btn mint">Надіслати клієнту</button></div></form>
+    <div class="preview"><div class="doc" id="doc"></div></div>`;
+  const draw = () => {
+    $("#items").innerHTML = items.map(([n, q, p], i) => `<div class="item"><input data-i="${i}" data-k="0" value="${n}" aria-label="Назва"><input data-i="${i}" data-k="1" type="number" min="1" value="${q}" aria-label="Кількість"><input data-i="${i}" data-k="2" type="number" min="0" step="100" value="${p}" aria-label="Ціна"><button type="button" data-rm="${i}" aria-label="Прибрати">×</button></div>`).join("");
+    doc();
+  };
+  const doc = () => {
+    const tot = items.reduce((s, [, q, p]) => s + q * p, 0);
+    $("#doc").innerHTML = `<h3>Рахунок <span class="num" style="font-size:13px">РХ-119</span></h3><div class="mute">від ${new Date(2026, 11, 8).toLocaleDateString("uk-UA")} · оплатити до ${new Date($("#due").value).toLocaleDateString("uk-UA")}</div>
+      <div><b>Постачальник:</b> ФОП Коваль Олена (демо)<br><b>Платник:</b> ${$("#ic").value}</div>
+      <table><thead><tr><th>Послуга</th><th>К-сть</th><th style="text-align:right">Сума</th></tr></thead><tbody>${items.map(([n, q, p]) => `<tr><td>${n || "—"}</td><td class="num">${q}</td><td class="num" style="text-align:right">${uah(q * p)}</td></tr>`).join("")}</tbody></table>
+      <div class="tot">Разом: ${uah(tot)}</div><div class="mute">Без ПДВ. Платник єдиного податку 3 групи.</div>`;
+  };
+  $("#items").addEventListener("input", e => { const t = e.target, i = +t.dataset.i, k = +t.dataset.k; if (isNaN(i)) return; items[i][k] = k ? Math.max(0, +t.value) : t.value; doc(); });
+  $("#items").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b || items.length === 1) return; items.splice(+b.dataset.rm, 1); draw(); });
+  $("#addItem").onclick = () => { items.push(["Нова послуга", 1, 1000]); draw(); };
+  $("#ic").onchange = doc; $("#due").oninput = doc; $("#cancel").onclick = closeAll;
+  $("#inv").onsubmit = e => { e.preventDefault(); const tot = items.reduce((s, [, q, p]) => s + q * p, 0); INV.unshift({ no: "РХ-119", client: $("#ic").value, sum: tot, st: "wait", date: new Date(2026, 11, 8), color: CLIENTS.find(c => c[0] === $("#ic").value)[1] }); closeAll(); toast(`Рахунок на ${uah(tot)} надіслано (демо)`); if (location.hash === "#invoices") invoices(); };
+  draw(); $("#modal").classList.add("on"); $("#veil").classList.add("on"); $("#modal").setAttribute("aria-hidden", "false"); $("#ic").focus();
+}
+
+/* ---------- Податки ---------- */
+function taxes() {
+  const qs = [[1, 412000, "paid"], [2, 468500, "paid"], [3, 455200, "paid"], [4, TX.filter(t => t.date >= new Date(2026, 9, 1)).reduce((s, t) => s + t.amount, 0), "soon"]];
+  $("#view").innerHTML = `<div class="top"><h1>Податки · 2026</h1><div class="acts"><button class="btn mint" onclick="toast('Платіжку сформовано й скопійовано (демо)')">Сформувати платіжку</button></div></div>
+    <div class="tax">${qs.map(([q, inc, s]) => `<div class="card"><span class="mute">${["I", "II", "III", "IV"][q - 1]} квартал</span><b>${uah(inc * .05)}</b><span class="mute">5% від ${uah(inc)}</span><div style="margin-top:12px"><span class="pill ${s === "paid" ? "up" : "warn"}">${s === "paid" ? "Сплачено" : "До 19 лютого"}</span></div></div>`).join("")}</div>
+    <div class="card" style="margin-top:14px"><h2>Як рахуємо</h2><p class="mute" style="max-width:60em">Єдиний податок 3 групи без ПДВ — 5% від доходу за квартал. KVANTA відкладає цю суму з кожного надходження в резерв і нагадує про сплату за 5 днів. ЄСВ показано окремо в календарі. Цифри демонстраційні.</p></div>`;
+}
+
+route();
+</script>
+</body>
+</html>
