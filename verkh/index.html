@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="uk" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ВЕРХ — Хребет Тиші, 3 дні в Карпатах</title>
+<meta name="description" content="Вигаданий маршрут для портфоліо. Топографічна карта, профіль висот, розбивка на дні та чекліст спорядження.">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0F1A16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230F1A16'/%3E%3Cpath d='M6 50 L24 20 L34 34 L42 24 L58 50Z' fill='none' stroke='%23DCE6D8' stroke-width='3'/%3E%3Crect x='22' y='54' width='20' height='4' fill='%23fff'/%3E%3Crect x='22' y='58' width='20' height='4' fill='%23E8412C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@400..900&family=Nunito+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Карта — головна поверхня: усе на сторінці (профіль, дні, табори) прив'язане до однієї лінії маршруту */
+  :root {
+    --bg: #0F1A16; --bg2: #16241F; --fg: #E9EFE6; --mute: #8FA39A; --line: rgba(233,239,230,.12);
+    --contour: rgba(160,190,170,.32);
+    --mark: #E8412C;   /* червоне маркування стежки */
+    --white: #FFFFFF;
+    --display: "Alumni Sans", "Arial Narrow", sans-serif; --body: "Nunito Sans", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.2,.8,.2,1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+  .wrap { width: min(1240px, 100%); margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); }
+  .mono { font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .marker { display: inline-grid; width: 30px; height: 18px; grid-template-rows: 1fr 1fr 1fr; border-radius: 2px; overflow: hidden; vertical-align: middle; }
+  .marker i:nth-child(odd) { background: var(--white); } .marker i:nth-child(2) { background: var(--mark); }
+
+  header { position: fixed; inset: 0 0 auto; z-index: 20; padding-top: env(safe-area-inset-top, 0px); }
+  header .wrap { height: 70px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font: 800 30px var(--display); letter-spacing: .08em; display: flex; gap: 12px; align-items: center; }
+  nav.top { display: flex; gap: 22px; }
+  .gps { font: 500 12px var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+
+  /* карта */
+  .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .over { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: clamp(24px, 5vh, 56px); pointer-events: none; }
+  .hero .over > .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; align-items: end; }
+  .hero h1 { font: 900 clamp(90px, 15vw, 230px)/.8 var(--display); letter-spacing: -.01em; text-transform: uppercase; }
+  .hero h1 span { display: block; font-weight: 400; color: var(--mute); font-size: .42em; letter-spacing: .02em; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--fg); pointer-events: auto; }
+  .stats div { padding: 12px 10px 0 0; }
+  .stats b { display: block; font: 800 clamp(34px, 3.4vw, 50px)/1 var(--display); }
+  .legend { position: absolute; top: 90px; right: clamp(16px, 4vw, 40px); background: rgba(15,26,22,.75); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; font-size: 13px; }
+  .legend span { display: flex; gap: 10px; align-items: center; }
+  .legend i { width: 22px; height: 3px; border-radius: 2px; }
+
+  section.block { padding: clamp(80px, 12vh, 140px) 0; }
+  h2 { font: 800 clamp(56px, 8vw, 120px)/.86 var(--display); text-transform: uppercase; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+  .head p { max-width: 30em; color: var(--mute); }
+
+  /* профіль */
+  .profile { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 22px; padding: 22px 22px 14px; }
+  #prof { width: 100%; height: 300px; display: block; cursor: crosshair; touch-action: pan-y; }
+  .readout { display: flex; gap: 26px; flex-wrap: wrap; margin-bottom: 8px; }
+  .readout b { display: block; font: 800 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .readout .grade b { color: var(--mark); }
+
+  /* дні */
+  .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .day { background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 14px; cursor: pointer; transition: border-color .3s, transform .4s var(--ease); }
+  .day:hover, .day.on { border-color: rgba(232,65,44,.6); transform: translateY(-4px); }
+  .day h3 { font: 800 54px/.9 var(--display); text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; }
+  .day h3 small { font: 500 12px var(--mono); color: var(--mute); }
+  .day .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .day .kv b { display: block; font: 700 26px var(--display); }
+  .day p { color: #c6d2c9; font-size: 15px; }
+  .day .camp { display: flex; gap: 10px; align-items: center; font-weight: 600; border-top: 1px solid var(--line); padding-top: 12px; }
+  .day .camp svg { width: 20px; height: 20px; stroke: var(--mark); fill: none; stroke-width: 2; }
+
+  /* спорядження */
+  .gear { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+  .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .cat { background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .cat h3 { font: 800 30px var(--display); text-transform: uppercase; margin-bottom: 8px; }
+  .item { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); cursor: pointer; }
+  .item:last-child { border-bottom: 0; }
+  .item input { width: 18px; height: 18px; accent-color: var(--mark); }
+  .item small { font: 500 12px var(--mono); color: var(--mute); }
+  .item:has(input:checked) span:not(small) { color: var(--mute); text-decoration: line-through; }
+  .pack { position: sticky; top: 90px; background: var(--fg); color: var(--bg); border-radius: 22px; padding: 24px; display: grid; gap: 14px; }
+  .pack .w { font: 900 86px/.85 var(--display); font-variant-numeric: tabular-nums; }
+  .pack .w small { font-size: .4em; font-weight: 600; }
+  .bag { height: 14px; border-radius: 7px; background: rgba(15,26,22,.12); overflow: hidden; position: relative; }
+  .bag i { display: block; height: 100%; background: #2D6B4F; border-radius: 7px; transition: width .4s var(--ease), background .4s; }
+  .bag::after { content: ""; position: absolute; left: 80%; top: -3px; bottom: -3px; width: 2px; background: var(--mark); }
+  .pack .tip { font-size: 14px; }
+  .pack .mono { color: #51665d; }
+
+  /* гід */
+  .guide { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; background: var(--bg2); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; }
+  .guide .txt { padding: clamp(24px, 4vw, 48px); display: grid; gap: 16px; align-content: center; }
+  .guide form { padding: clamp(24px, 4vw, 48px); display: grid; gap: 12px; background: rgba(0,0,0,.18); align-content: center; }
+  .guide label { display: grid; gap: 6px; font-size: 14px; color: #c6d2c9; }
+  .guide input, .guide select { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; color: var(--fg); font: inherit; outline: none; }
+  .guide input:focus, .guide select:focus { border-color: var(--mark); }
+  .btn { border-radius: 12px; padding: 15px 22px; font-weight: 800; background: var(--mark); color: #fff; letter-spacing: .02em; }
+  .ok { min-height: 1.6em; color: #9fd8b6; font-size: 14px; }
+  footer { padding: 40px 0 calc(40px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    nav.top .hide-m { display: none; }
+    .hero .over > .wrap, .gear, .guide { grid-template-columns: 1fr; }
+    .days, .cats { grid-template-columns: 1fr; }
+    .legend { top: 78px; font-size: 12px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .pack { position: static; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="#" class="logo"><span class="marker" aria-hidden="true"><i></i><i></i><i></i></span>ВЕРХ</a>
+  <nav class="top mono"><a href="#profile" class="hide-m">Профіль</a><a href="#days" class="hide-m">Дні</a><a href="#gear" class="hide-m">Спорядження</a><span class="gps" id="gps">48.1612° N · 24.5003° E</span></nav>
+</div></header>
+
+<section class="hero" aria-label="Топографічна карта маршруту">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div class="legend"><span><i style="background:var(--mark)"></i>маршрут</span><span><i style="background:var(--contour)"></i>горизонталі через 50 м</span><span><i style="background:#9fd8b6"></i>табір</span></div>
+  <div class="over"><div class="wrap">
+    <h1><span>Маршрут 03 · Карпати</span>Хребет Тиші</h1>
+    <div class="stats">
+      <div><span class="mono">Довжина</span><b id="sLen">—</b></div>
+      <div><span class="mono">Набір</span><b id="sUp">—</b></div>
+      <div><span class="mono">Вершина</span><b id="sTop">—</b></div>
+      <div><span class="mono">Тривалість</span><b>3 дні</b></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="block" id="profile"><div class="wrap">
+  <div class="head"><h2>Профіль висот</h2><p>Висоти взято з тієї самої карти, що вище. Ведіть курсором по графіку — точка на карті рухатиметься маршрутом.</p></div>
+  <div class="profile">
+    <div class="readout"><div><span class="mono">Відстань</span><b id="rD">0.0 км</b></div><div><span class="mono">Висота</span><b id="rH">— м</b></div><div class="grade"><span class="mono">Ухил</span><b id="rG">0%</b></div><div><span class="mono">День</span><b id="rDay">1</b></div></div>
+    <canvas id="prof" aria-label="Графік висоти вздовж маршруту"></canvas>
+  </div>
+</div></section>
+
+<section class="block" id="days" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Три дні</h2><p>Кожен день закінчується біля води. Натисніть на день — карта підсвітить відрізок.</p></div>
+  <div class="days" id="dayCards"></div>
+</div></section>
+
+<section class="block" id="gear" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>Рюкзак</h2><p>Позначте, що берете. Радимо тримати вагу до 20% від власної.</p></div>
+  <div class="gear">
+    <div class="cats" id="cats"></div>
+    <aside class="pack" aria-live="polite">
+      <span class="mono">Вага рюкзака</span>
+      <div class="w" id="kg">0.0<small> кг</small></div>
+      <div class="bag"><i id="bagBar"></i></div>
+      <label class="mono" for="body" style="display:flex;justify-content:space-between;align-items:center;gap:10px">Ваша вага <input id="body" type="number" min="40" max="140" value="70" style="width:80px;border:1px solid rgba(15,26,22,.2);border-radius:8px;padding:6px 8px;font:600 14px var(--body)"></label>
+      <p class="tip" id="tip"></p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="block" style="padding-top:0"><div class="wrap">
+  <div class="guide">
+    <div class="txt"><span class="marker" aria-hidden="true"><i></i><i></i><i></i></span><h2 style="font-size:clamp(48px,6vw,84px)">Піти з гідом</h2>
+      <p style="color:#c6d2c9">Групи до 8 людей, виходи щосуботи з травня по жовтень. Гід, намети й газ — наші; ваші — ноги й настрій.</p></div>
+    <form id="book" novalidate>
+      <label for="date">Дата виходу<select id="date"></select></label>
+      <label for="ppl">Скільки вас<input id="ppl" type="number" min="1" max="8" value="2"></label>
+      <label for="tel">Телефон<input id="tel" type="tel" inputmode="tel" placeholder="+38 (0__) ___ __ __" autocomplete="tel"></label>
+      <button class="btn">Забронювати місця</button>
+      <p class="ok" id="ok" aria-live="polite"></p>
+    </form>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span>ВЕРХ і Хребет Тиші — вигадані. Концепт для портфоліо.</span><span class="mono">Процедурна карта · Canvas</span></div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- рельєф: шум значень із кількох октав (детермінований) ---------- */
+function hash(x, y) { let h = x * 374761393 + y * 668265263; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+const smooth = t => t * t * (3 - 2 * t);
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = smooth(xf), v = smooth(yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+// висота в метрах для нормованих координат (0..1); хребет іде по діагоналі
+function height(nx, ny) {
+  let e = 0, amp = 1, f = 2.2, norm = 0;
+  for (let o = 0; o < 5; o++) { e += vnoise(nx * f + 11, ny * f + 7) * amp; norm += amp; amp *= .5; f *= 2.05; }
+  e /= norm;
+  const ridge = Math.exp(-Math.pow((ny - (.78 - nx * .55)) / .2, 2));
+  return 650 + e * 900 + ridge * 950;
+}
+
+/* ---------- маршрут: опорні точки (нормовані), між ними — згладжена крива ---------- */
+const WAY = [[.08, .86], [.16, .78], [.22, .66], [.31, .6], [.38, .5], [.47, .47], [.55, .38], [.62, .33], [.7, .26], [.78, .22], [.86, .16], [.92, .12]];
+const CAMPS = [4, 8]; // після якої опорної точки табір
+function catmull(p, n = 24) {
+  const out = []; for (let i = 0; i < p.length - 1; i++) { const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push([.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+               .5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3), i]); } }
+  out.push([...p[p.length - 1], p.length - 1]); return out;
+}
+const ROUTE = catmull(WAY);
+const KM_PER_UNIT = 24 / ROUTE.reduce((s, p, i) => i ? s + Math.hypot(p[0] - ROUTE[i - 1][0], p[1] - ROUTE[i - 1][1]) : 0, 0);
+let acc = 0; const PTS = ROUTE.map((p, i) => { if (i) acc += Math.hypot(p[0] - ROUTE[i - 1][0], p[1] - ROUTE[i - 1][1]) * KM_PER_UNIT; return { x: p[0], y: p[1], seg: p[2], d: acc, h: height(p[0], p[1]) }; });
+const dayOf = p => p.seg < CAMPS[0] ? 1 : p.seg < CAMPS[1] ? 2 : 3;
+let up = 0; PTS.forEach((p, i) => { if (i && p.h > PTS[i - 1].h) up += p.h - PTS[i - 1].h; });
+const peak = PTS.reduce((m, p) => p.h > m.h ? p : m, PTS[0]);
+$("#sLen").textContent = "24 км"; $("#sUp").textContent = "+" + Math.round(up / 10) * 10 + " м"; $("#sTop").textContent = Math.round(peak.h) + " м";
+
+/* ---------- карта: горизонталі марширувальними квадратами ---------- */
+const mc = $("#map"), mx = mc.getContext("2d"); let MW, MH, field, GX, GY, cell, contourImg;
+let hoverIdx = -1, dayHL = 0, drawn = 0;
+function buildMap() {
+  const d = Math.min(devicePixelRatio, 2); MW = mc.clientWidth; MH = mc.clientHeight; mc.width = MW * d; mc.height = MH * d; mx.setTransform(d, 0, 0, d, 0, 0);
+  cell = MW < 700 ? 7 : 9; GX = Math.ceil(MW / cell) + 1; GY = Math.ceil(MH / cell) + 1; field = new Float32Array(GX * GY);
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) field[j * GX + i] = height(i * cell / MW, j * cell / MH);
+  // окреме полотно для статичних горизонталей
+  const off = document.createElement("canvas"); off.width = mc.width; off.height = mc.height; const o = off.getContext("2d"); o.setTransform(d, 0, 0, d, 0, 0);
+  o.fillStyle = "#0F1A16"; o.fillRect(0, 0, MW, MH);
+  for (let lvl = 700; lvl < 2500; lvl += 50) {
+    const major = lvl % 250 === 0; o.strokeStyle = major ? "rgba(170,200,180,.5)" : "rgba(160,190,170,.2)"; o.lineWidth = major ? 1.3 : .8; o.beginPath();
+    for (let j = 0; j < GY - 1; j++) for (let i = 0; i < GX - 1; i++) {
+      const a = field[j * GX + i], b = field[j * GX + i + 1], c = field[(j + 1) * GX + i + 1], e = field[(j + 1) * GX + i];
+      const code = (a > lvl) | (b > lvl) << 1 | (c > lvl) << 2 | (e > lvl) << 3; if (code === 0 || code === 15) continue;
+      const x = i * cell, y = j * cell, lerp = (p, q) => (lvl - p) / (q - p);
+      const T = [x + cell * lerp(a, b), y], R = [x + cell, y + cell * lerp(b, c)], B = [x + cell * lerp(e, c), y + cell], L = [x, y + cell * lerp(a, e)];
+      const segs = { 1: [L, T], 2: [T, R], 3: [L, R], 4: [R, B], 5: [L, T, R, B], 6: [T, B], 7: [L, B], 8: [L, B], 9: [T, B], 10: [T, R, L, B], 11: [R, B], 12: [L, R], 13: [T, R], 14: [L, T] }[code];
+      for (let k = 0; k < segs.length; k += 2) { o.moveTo(...segs[k]); o.lineTo(...segs[k + 1]); }
+    }
+    o.stroke();
+    if (major) { o.fillStyle = "rgba(170,200,180,.55)"; o.font = "10px 'JetBrains Mono', monospace"; for (let t = 0; t < 4; t++) { const i = (Math.floor(hash(lvl, t) * (GX - 2))), j = Math.floor(hash(t, lvl) * (GY - 2)); if (Math.abs(field[j * GX + i] - lvl) < 15) o.fillText(lvl, i * cell, j * cell); } }
+  }
+  // вершина
+  o.fillStyle = "#E9EFE6"; o.beginPath(); const tx = peak.x * MW, ty = peak.y * MH; o.moveTo(tx, ty - 9); o.lineTo(tx + 8, ty + 6); o.lineTo(tx - 8, ty + 6); o.fill();
+  o.font = "600 13px 'Nunito Sans', sans-serif"; o.fillText("г. Тиха, " + Math.round(peak.h) + " м", tx + 12, ty + 4);
+  contourImg = off;
+}
+function drawMap() {
+  if (!contourImg) return;
+  mx.setTransform(1, 0, 0, 1, 0, 0); mx.drawImage(contourImg, 0, 0); const d = Math.min(devicePixelRatio, 2); mx.setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.floor(drawn * (PTS.length - 1)) + 1;
+  // підсвітка дня
+  if (dayHL) { mx.strokeStyle = "rgba(232,65,44,.25)"; mx.lineWidth = 16; mx.lineCap = "round"; mx.beginPath(); PTS.filter(p => dayOf(p) === dayHL).forEach((p, i) => i ? mx.lineTo(p.x * MW, p.y * MH) : mx.moveTo(p.x * MW, p.y * MH)); mx.stroke(); }
+  // маршрут: біло-червоне маркування
+  mx.lineCap = "round"; mx.lineJoin = "round";
+  mx.strokeStyle = "#fff"; mx.lineWidth = 6; mx.beginPath(); for (let i = 0; i < n; i++) i ? mx.lineTo(PTS[i].x * MW, PTS[i].y * MH) : mx.moveTo(PTS[i].x * MW, PTS[i].y * MH); mx.stroke();
+  mx.strokeStyle = "#E8412C"; mx.lineWidth = 3; mx.setLineDash([10, 8]); mx.stroke(); mx.setLineDash([]);
+  // табори, старт, фініш
+  const dot = (p, col, r, label) => { mx.fillStyle = col; mx.beginPath(); mx.arc(p.x * MW, p.y * MH, r, 0, 7); mx.fill(); mx.strokeStyle = "#0F1A16"; mx.lineWidth = 2; mx.stroke();
+    if (label) { mx.fillStyle = "#E9EFE6"; mx.font = "600 12px 'Nunito Sans', sans-serif"; mx.fillText(label, p.x * MW + 10, p.y * MH - 8); } };
+  if (drawn > .02) dot(PTS[0], "#fff", 6, "Старт · с. Кедрове");
+  CAMPS.forEach((c, k) => { const p = PTS.find(q => q.seg === c); if (p && PTS.indexOf(p) < n) dot(p, "#9fd8b6", 6, `Табір ${k + 1}`); });
+  if (drawn >= 1) dot(PTS[PTS.length - 1], "#E8412C", 7, "Фініш");
+  if (hoverIdx >= 0) { const p = PTS[hoverIdx]; mx.fillStyle = "rgba(232,65,44,.25)"; mx.beginPath(); mx.arc(p.x * MW, p.y * MH, 18, 0, 7); mx.fill(); dot(p, "#E8412C", 7); }
+}
+function animateRoute() { const t0 = performance.now(); (function f(t) { drawn = reduce ? 1 : Math.min(1, (t - t0) / 2600); drawMap(); if (drawn < 1) requestAnimationFrame(f); })(t0); }
+document.fonts.ready.then(() => { buildMap(); animateRoute(); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { buildMap(); drawMap(); drawProf(); }, 150); });
+// «GPS» у шапці реагує на курсор над картою
+mc.parentElement.addEventListener("mousemove", e => { const r = mc.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+  $("#gps").textContent = `${(48.24 - ny * .16).toFixed(4)}° N · ${(24.42 + nx * .2).toFixed(4)}° E · ${Math.round(height(nx, ny))} м`; });
+
+/* ---------- профіль висот ---------- */
+const pc = $("#prof"), px = pc.getContext("2d"); let PW, PH;
+const minH = Math.min(...PTS.map(p => p.h)) - 80, maxH = peak.h + 80;
+const PX = d => 46 + d / 24 * (PW - 56), PY = h => PH - 30 - (h - minH) / (maxH - minH) * (PH - 50);
+function drawProf() {
+  const d = Math.min(devicePixelRatio, 2); PW = pc.clientWidth; PH = pc.clientHeight; pc.width = PW * d; pc.height = PH * d; px.setTransform(d, 0, 0, d, 0, 0);
+  px.clearRect(0, 0, PW, PH); px.font = "11px 'JetBrains Mono', monospace";
+  for (let h = Math.ceil(minH / 250) * 250; h < maxH; h += 250) { px.strokeStyle = "rgba(233,239,230,.08)"; px.beginPath(); px.moveTo(46, PY(h)); px.lineTo(PW - 10, PY(h)); px.stroke(); px.fillStyle = "#8FA39A"; px.fillText(h, 0, PY(h) + 4); }
+  for (let k = 0; k <= 24; k += 4) { px.fillStyle = "#8FA39A"; px.fillText(k + " км", PX(k) - 12, PH - 8); }
+  // дні — фонові смуги
+  [1, 2, 3].forEach(dn => { const ps = PTS.filter(p => dayOf(p) === dn), a = PX(ps[0].d), b = PX(ps[ps.length - 1].d);
+    px.fillStyle = dn % 2 ? "rgba(233,239,230,.03)" : "rgba(233,239,230,0)"; px.fillRect(a, 10, b - a, PH - 40); px.fillStyle = "#8FA39A"; px.fillText("ДЕНЬ " + dn, a + 8, 22); });
+  const g = px.createLinearGradient(0, PY(maxH), 0, PH - 30); g.addColorStop(0, "rgba(232,65,44,.35)"); g.addColorStop(1, "rgba(232,65,44,0)");
+  px.beginPath(); PTS.forEach((p, i) => i ? px.lineTo(PX(p.d), PY(p.h)) : px.moveTo(PX(p.d), PY(p.h))); px.lineTo(PX(24), PH - 30); px.lineTo(PX(0), PH - 30); px.fillStyle = g; px.fill();
+  px.beginPath(); PTS.forEach((p, i) => i ? px.lineTo(PX(p.d), PY(p.h)) : px.moveTo(PX(p.d), PY(p.h))); px.strokeStyle = "#E8412C"; px.lineWidth = 2.5; px.stroke();
+  // вершина
+  px.fillStyle = "#E9EFE6"; px.fillText("▲ " + Math.round(peak.h) + " м", PX(peak.d) - 20, PY(peak.h) - 10);
+  if (hoverIdx >= 0) { const p = PTS[hoverIdx]; px.strokeStyle = "rgba(233,239,230,.4)"; px.setLineDash([4, 4]); px.beginPath(); px.moveTo(PX(p.d), 10); px.lineTo(PX(p.d), PH - 30); px.stroke(); px.setLineDash([]);
+    px.fillStyle = "#E8412C"; px.beginPath(); px.arc(PX(p.d), PY(p.h), 6, 0, 7); px.fill(); px.strokeStyle = "#16241F"; px.lineWidth = 2; px.stroke(); }
+}
+function setHover(i) {
+  hoverIdx = i; const p = PTS[i], q = PTS[Math.min(PTS.length - 1, i + 3)], grade = (q.h - p.h) / Math.max(.001, (q.d - p.d) * 1000) * 100;
+  $("#rD").textContent = p.d.toFixed(1) + " км"; $("#rH").textContent = Math.round(p.h) + " м"; $("#rG").textContent = (grade > 0 ? "+" : "") + Math.round(grade) + "%"; $("#rDay").textContent = dayOf(p);
+  drawProf(); drawMap();
+}
+const pick = clientX => { const r = pc.getBoundingClientRect(), d = Math.max(0, Math.min(24, (clientX - r.left - 46) / (r.width - 56) * 24)); let best = 0; PTS.forEach((p, i) => { if (Math.abs(p.d - d) < Math.abs(PTS[best].d - d)) best = i; }); return best; };
+pc.addEventListener("pointermove", e => setHover(pick(e.clientX)));
+pc.addEventListener("pointerleave", () => { hoverIdx = -1; drawProf(); drawMap(); });
+drawProf(); setHover(Math.round(PTS.length * .45));
+
+/* ---------- дні ---------- */
+const DAYS = [
+  ["Ліс і перший гребінь", "Від села смерековим лісом до першої полонини. Вода — з джерела біля табору.", "Табір 1 · полонина Росиста"],
+  ["Хребет Тиші", "Найдовший день: вихід на хребет і довга панорамна ділянка над хмарами.", "Табір 2 · озерце Безвітряне"],
+  ["Вершина й спуск", "Ранній вихід на г. Тиху до світанку, далі спуск до траси.", "Фініш · перевал Вітряний"]];
+$("#dayCards").innerHTML = DAYS.map(([t, p, c], i) => { const ps = PTS.filter(q => dayOf(q) === i + 1); let u = 0, dn = 0; ps.forEach((q, k) => { if (k) { const dh = q.h - ps[k - 1].h; dh > 0 ? u += dh : dn -= dh; } });
+  return `<article class="day" data-d="${i + 1}" tabindex="0"><h3>День ${i + 1}<small>${t}</small></h3>
+    <div class="kv"><div><span class="mono">Км</span><b>${(ps[ps.length - 1].d - ps[0].d).toFixed(1)}</b></div><div><span class="mono">Набір</span><b>+${Math.round(u)}</b></div><div><span class="mono">Скид</span><b>−${Math.round(dn)}</b></div></div>
+    <p>${p}</p><div class="camp"><svg viewBox="0 0 24 24"><path d="M3 20 L12 5 L21 20 Z M12 20 L12 13"/></svg>${c}</div></article>`; }).join("");
+document.querySelectorAll(".day").forEach(el => {
+  const on = () => { dayHL = +el.dataset.d; document.querySelectorAll(".day").forEach(x => x.classList.toggle("on", x === el)); drawMap(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); };
+  el.addEventListener("click", on); el.addEventListener("keydown", e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), on()));
+});
+
+/* ---------- спорядження ---------- */
+const GEAR = { "Спати": [["Намет на двох (половина)", 1.4], ["Спальник −5 °C", 1.2], ["Каремат", .5]], "Одяг": [["Мембранна куртка", .45], ["Фліс", .4], ["Термобілизна", .3], ["Запасні шкарпетки ×2", .15]],
+  "Кухня": [["Пальник і газ", .45], ["Казанок", .3], ["Їжа на 3 дні", 2.4], ["Фільтр для води", .1]], "Безпека": [["Аптечка", .35], ["Ліхтарик", .1], ["Павербанк", .3], ["Свисток і ковдра", .1]] };
+let packed; try { packed = new Set(JSON.parse(localStorage.getItem("verkh_pack")) || ["Мембранна куртка", "Аптечка", "Їжа на 3 дні", "Спальник −5 °C"]); } catch (_) { packed = new Set(); }
+$("#cats").innerHTML = Object.entries(GEAR).map(([c, items]) => `<div class="cat"><h3>${c}</h3>${items.map(([n, w]) => `<label class="item"><input type="checkbox" data-n="${n}" ${packed.has(n) ? "checked" : ""}><span>${n}</span><small>${w.toFixed(2)} кг</small></label>`).join("")}</div>`).join("");
+const BASE = 1.6; // рюкзак + вода 1 л
+function packCalc() {
+  const all = Object.values(GEAR).flat(), w = BASE + all.filter(([n]) => packed.has(n)).reduce((s, [, x]) => s + x, 0), body = Math.max(40, +$("#body").value || 70), lim = body * .2;
+  $("#kg").innerHTML = w.toFixed(1) + "<small> кг</small>";
+  const pct = Math.min(100, w / lim * 80); $("#bagBar").style.width = pct + "%"; $("#bagBar").style.background = w > lim ? "#E8412C" : w > lim * .85 ? "#D9A13A" : "#2D6B4F";
+  const missing = ["Аптечка", "Мембранна куртка", "Ліхтарик"].filter(n => !packed.has(n));
+  $("#tip").textContent = w > lim ? `Важкувато: ліміт ${lim.toFixed(1)} кг для вашої ваги. Спробуйте розділити намет або їжу.` : missing.length ? `Не забудьте: ${missing.join(", ").toLowerCase()}.` : `Добре зібрано: ${lim.toFixed(1) - w > 0 ? "запас " + (lim - w).toFixed(1) + " кг" : "впритул"}.`;
+  try { localStorage.setItem("verkh_pack", JSON.stringify([...packed])); } catch (_) {}
+}
+$("#cats").addEventListener("change", e => { const n = e.target.dataset.n; e.target.checked ? packed.add(n) : packed.delete(n); packCalc(); });
+$("#body").addEventListener("input", packCalc); packCalc();
+
+/* ---------- бронювання (демо) ---------- */
+const sat = []; for (let d = new Date(2027, 4, 1); sat.length < 8; d.setDate(d.getDate() + 1)) if (d.getDay() === 6) sat.push(new Date(d));
+$("#date").innerHTML = sat.map((d, i) => `<option>${d.toLocaleDateString("uk-UA", { day: "numeric", month: "long" })} · ${[2, 5, 0, 6, 3, 8, 4, 7][i] ? [2, 5, 0, 6, 3, 8, 4, 7][i] + " з 8 місць вільно" : "місць немає"}</option>`).join("");
+$("#tel").addEventListener("input", e => { let d = e.target.value.replace(/\D/g, ""); if (d.startsWith("0")) d = "38" + d; d = d.slice(0, 12);
+  const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10)]; e.target.value = d ? "+" + p[0] + (p[1] ? ` (${p[1]}` : "") + (p[1].length === 3 ? ")" : "") + [p[2], p[3], p[4]].filter(Boolean).map(x => " " + x).join("") : ""; });
+$("#book").addEventListener("submit", e => { e.preventDefault();
+  if ($("#date").value.includes("немає")) { $("#ok").style.color = "#E8412C"; $("#ok").textContent = "На цю дату місць немає — оберіть іншу суботу."; return; }
+  if ($("#tel").value.replace(/\D/g, "").length < 12) { $("#ok").style.color = "#E8412C"; $("#ok").textContent = "Вкажіть телефон повністю."; $("#tel").focus(); return; }
+  $("#ok").style.color = ""; $("#ok").textContent = `Бронь на ${$("#ppl").value} ос. прийнято, гід зателефонує впродовж дня. (Демо.)`; });
+</script>
+</body>
+</html>
