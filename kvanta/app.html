@@ -184,6 +184,7 @@ function route() {
   fn(); scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
+addEventListener("i18n", () => route());
 const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2400); };
 const who = t => `<span class="who"><i style="background:${t.color}">${t.client.replace(/[«»]/g, "").split(" ").pop()[0]}</i><span><b>${t.client}</b><small>${t.cat || ""}</small></span></span>`;
 
@@ -213,12 +214,12 @@ function chart() {
   const by = Array(12).fill(0); TX.forEach(t => by[t.date.getMonth()] += t.amount); by.forEach((v, i) => by[i] = v + 60000 + (i * 7919 % 30000));
   const max = Math.max(...by) * 1.15, bw = (w - 50) / 12, Y = v => h - 26 - v / max * (h - 46);
   x.font = "11px 'JetBrains Mono', monospace"; x.fillStyle = "#8A94A6"; x.strokeStyle = "#E3E8EF";
-  for (let g = 0; g <= 4; g++) { const v = max / 4 * g; x.beginPath(); x.moveTo(44, Y(v)); x.lineTo(w, Y(v)); x.stroke(); x.fillText(Math.round(v / 1000) + "к", 0, Y(v) + 4); }
+  for (let g = 0; g <= 4; g++) { const v = max / 4 * g; x.beginPath(); x.moveTo(44, Y(v)); x.lineTo(w, Y(v)); x.stroke(); x.fillText(Math.round(v / 1000) + (window.I18N && I18N.lang === "en" ? "k" : "к"), 0, Y(v) + 4); }
   by.forEach((v, i) => {
     const X = 50 + i * bw + bw * .18, bwi = bw * .64, cur = i === 11;
     x.fillStyle = cur ? "#00B386" : "#BFEBDD"; const y = Y(v); x.beginPath(); x.roundRect(X, y, bwi, h - 26 - y, [6, 6, 2, 2]); x.fill();
     x.fillStyle = "#F2A93B"; const yr = Y(v * .05 * 4); x.fillRect(X, yr, bwi, 3);
-    x.fillStyle = cur ? "#0E1726" : "#8A94A6"; x.textAlign = "center"; x.fillText(MONTHS[i], X + bwi / 2, h - 8); x.textAlign = "left";
+    x.fillStyle = cur ? "#0E1726" : "#8A94A6"; x.textAlign = "center"; x.fillText(window.I18N ? I18N.t(MONTHS[i]) : MONTHS[i], X + bwi / 2, h - 8); x.textAlign = "left";
   });
 }
 function txTable(rows) {
@@ -274,7 +275,7 @@ function invoices() {
 function newInvoice() {
   const items = [["Дизайн головної сторінки", 1, 12000]];
   $("#modal .box").innerHTML = `<form id="inv" novalidate><h2 id="invT" style="font:800 22px var(--display)">Новий рахунок</h2>
-      <label>Клієнт<select id="ic">${CLIENTS.map(c => `<option>${c[0]}</option>`).join("")}</select></label>
+      <label>Клієнт<select id="ic">${CLIENTS.map(c => `<option value="${c[0]}">${c[0]}</option>`).join("")}</select></label>
       <div class="items" id="items"></div><button type="button" class="btn line" id="addItem">+ Позиція</button>
       <label>Оплатити до<input type="date" id="due" value="2026-12-21"></label>
       <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn line" id="cancel">Скасувати</button><button class="btn mint">Надіслати клієнту</button></div></form>
@@ -308,5 +309,7 @@ function taxes() {
 
 route();
 </script>
+<script src="../i18n/kvanta.js"></script>
+<script src="../i18n.js" data-side="right" data-bottom-m="78"></script>
 </body>
 </html>

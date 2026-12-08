@@ -15,7 +15,7 @@ window.ZERNO = (() => {
       curve: "M36 141 C 54 164, 74 170, 96 164 S 160 120, 212 92 S 300 50, 340 36 S 384 28, 392 26" }
   ];
   const WEIGHTS = [[250, 1], [500, 1.9], [1000, 3.6]];
-  const GRINDS = ["Зерно", "Еспресо", "Пуровер", "Френч-прес"];
+  const GRINDS = ["Ціле зерно", "Еспресо", "Пуровер", "Френч-прес"];
   const KEY = "zerno_cart";
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (_) { return []; } };
   const set = c => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (_) {} emit(); };
@@ -23,7 +23,7 @@ window.ZERNO = (() => {
   const priceOf = (c, w) => Math.round(c.price * (WEIGHTS.find(x => x[0] === w) || WEIGHTS[0])[1] / 10) * 10;
   const uah = n => n.toLocaleString("uk-UA").replace(/,/g, " ") + " ₴";
   const listeners = new Set(); const emit = () => listeners.forEach(f => f(get()));
-  function add(id, w = 250, grind = "Зерно", qty = 1) {
+  function add(id, w = 250, grind = "Ціле зерно", qty = 1) {
     const c = get(), k = c.find(x => x.id === id && x.w === w && x.grind === grind);
     k ? k.qty += qty : c.push({ id, w, grind, qty }); set(c); openDrawer();
   }

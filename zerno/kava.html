@@ -103,7 +103,7 @@ const id = new URLSearchParams(location.search).get("id") || "gudzhi";
 const c = ZERNO.byId(id) || ZERNO.COFFEES[0];
 document.title = `${c.name} — ЗЕРНО`;
 const RECIPE = { 1: ["15 г", "250 мл", "93°", "3:00"], 2: ["16 г", "250 мл", "92°", "3:15"], 3: ["18 г", "36 мл", "94°", "0:28"] };
-let w = 250, grind = "Зерно", qty = 1;
+let w = 250, grind = "Ціле зерно", qty = 1;
 
 // радарна діаграма смаку: 4 осі по 4 рівні
 function radar() {
@@ -156,5 +156,7 @@ seg("#weights", b => w = +b.dataset.w); seg("#grinds", b => grind = b.dataset.g)
 $("#minus").onclick = () => { qty = Math.max(1, qty - 1); upd(); }; $("#plus").onclick = () => { qty = Math.min(9, qty + 1); upd(); };
 $("#add").onclick = () => ZERNO.add(c.id, w, grind, qty);
 </script>
+<script src="../i18n/zerno.js"></script>
+<script src="../i18n.js"></script>
 </body>
 </html>

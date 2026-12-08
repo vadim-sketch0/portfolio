@@ -607,7 +607,7 @@ SLIDES.forEach((s, i) => {
     ${i === 0 ? `<div class="hint" aria-hidden="true">Гортайте<i></i></div>` : ""}
     <div class="content">
       <div class="kicker"><b>${pad(i + 1)}</b>${s.kicker}</div>
-      <h1 aria-label="${s.title}">${title}</h1>
+      <h1 aria-label="${s.title}" data-t="${s.title}" data-no-i18n>${title}</h1>
       <p class="sub">${s.sub}</p>
       ${s.badges ? `<div class="badges">${s.badges.map(b => `<span>${b}</span>`).join("")}</div>` : ""}
       ${s.capture ? `<form class="vincap" data-capture novalidate><label for="cap-${i}" class="sr">VIN-код або марка авто</label><input id="cap-${i}" name="q" placeholder="VIN або марка авто" maxlength="40" autocomplete="off"><button class="btn" type="submit">Підібрати →</button></form><p class="vincap-note">Безкоштовно · гарантія 14 днів · огляд перед оплатою</p>` : ""}
@@ -627,6 +627,12 @@ function fitText(el) {
   let size = parseFloat(getComputedStyle(el).fontSize);
   while (el.scrollWidth > el.clientWidth + 1 && size > 16) el.style.fontSize = (size -= 1) + "px";
 }
+// заголовки слайдів розбиті на літери — перебудовуємо їх при зміні мови
+function splitTitle(t) { let d = 0; return t.split(" ").map(w => `<span class="w">${[...w].map(c => `<span class="c" style="--d:${d++}">${c}</span>`).join("")}</span>`).join(" "); }
+addEventListener("i18n", () => {
+  document.querySelectorAll(".slide h1[data-t]").forEach(h => { const t = window.I18N ? I18N.t(h.dataset.t) : h.dataset.t; h.innerHTML = splitTitle(t); h.setAttribute("aria-label", t); });
+  fitAll();
+});
 const fitAll = () => document.querySelectorAll(".slide h1, #panel h2, .cta h4").forEach(fitText);
 fitAll();
 let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 150); });
@@ -1022,5 +1028,7 @@ document.addEventListener("mouseover", e => cur.classList.toggle("big", !!e.targ
   setTimeout(leave, 1200);
 })();
 </script>
+<script src="../i18n/ferum.js"></script>
+<script src="../i18n.js" data-bottom="66" data-bottom-m="84"></script>
 </body>
 </html>

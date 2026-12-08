@@ -150,7 +150,7 @@ function title(tx, ty, maxW, align) {
   const lh = size * .92, startY = align === "center" ? ty - (L.length - 1) * lh / 2 : ty - (L.length - 1) * lh;
   x.fillStyle = P.fg; L.forEach((l, i) => x.fillText(l, tx, startY + i * lh));
   x.font = `600 44px "Exo 2"`; x.fillStyle = P.fg; x.globalAlpha = .85; x.fillText($("#t2").value, tx, startY + (L.length - 1) * lh + 110); x.globalAlpha = 1;
-  x.textAlign = "right"; x.font = `500 28px "JetBrains Mono"`; x.globalAlpha = .6; x.fillText(`КОЛІР · №${seed}`, W - 60, 90); x.globalAlpha = 1;
+  x.textAlign = "right"; x.font = `500 28px "JetBrains Mono"`; x.globalAlpha = .6; x.fillText((window.I18N ? I18N.t("КОЛІР · №") : "КОЛІР · №") + seed, W - 60, 90); x.globalAlpha = 1;
 }
 
 /* ---------- рендер, панель, історія ---------- */
@@ -191,6 +191,9 @@ Promise.all(Object.keys(FONTS).map(f => document.fonts.load(`${FONTS[f][0]} 80px
   .catch(() => {}).then(() => { render(true); remember(); });
 // якщо шрифт довантажився пізніше — перемальовуємо з ним
 document.fonts.addEventListener("loadingdone", () => P && render());
+addEventListener("i18n", () => P && render());
 </script>
+<script src="../i18n/kolir.js"></script>
+<script src="../i18n.js" data-side="right"></script>
 </body>
 </html>

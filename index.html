@@ -411,7 +411,7 @@ $("#works").innerHTML = WORKS.map((w, i) => `
     <div class="stick">
       <div class="txt">
         <div class="no mono mute"><b>${pad(i + 1)}</b>${w.kind}</div>
-        <h2 class="vf" aria-label="${w.title}">${vf(w.title)}</h2>
+        <h2 class="vf" data-t="${w.title}" data-no-i18n aria-label="${w.title}">${vf(w.title)}</h2>
         <p class="what">${w.what}</p>
         <div class="tags">${w.tags.map(t => `<span>${t}</span>`).join("")}</div>
         <div class="ctas"><a class="btn" href="#case/${w.slug}" data-case="${w.slug}">Кейс <span class="arr">→</span></a>
@@ -439,7 +439,7 @@ $("#works").innerHTML = WORKS.map((w, i) => `
   </section>
   <section class="contact" id="contact" data-shape="${WORKS.length + 2}">
     <span class="mono mute">(03) Контакти</span>
-    <h3><a href="mailto:${ME.email}" data-cursor="Написати" class="vf" aria-label="Напишіть">${vf("Напишіть")}</a></h3>
+    <h3><a href="mailto:${ME.email}" data-cursor="Написати" class="vf" data-t="Напишіть" data-no-i18n aria-label="Напишіть">${vf("Напишіть")}</a></h3>
     <div class="row">
       <span class="mono mute">Відповідаю протягом дня · Київ</span>
       <span><a class="l" data-copy="${ME.email}" title="Скопіювати адресу">${ME.email}</a><a class="l" href="${ME.telegram}" target="_blank" rel="noopener">Telegram ↗</a><a class="l" href="${ME.github}" target="_blank" rel="noopener">GitHub ↗</a></span>
@@ -463,8 +463,21 @@ document.addEventListener("click", e => {
 });
 
 /* маніфест: слова проявляються */
-$("#manifest").innerHTML = $("#manifest").innerHTML.replace(/(<em>.*?<\/em>|[^\s<]+)/g, m => `<span class="wd">${m}</span>`);
-if (!reduce) gsap.to("#manifest .wd", { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: "#manifest", start: "top 80%", end: "bottom 45%", scrub: true } });
+// маніфест і заголовки з розбитими літерами перебудовуються при зміні мови
+const MANIFEST = $("#manifest").innerHTML; $("#manifest").dataset.noI18n = "";
+let manTween;
+function buildManifest() {
+  const tmp = document.createElement("div"); tmp.innerHTML = MANIFEST;
+  if (window.I18N && I18N.lang === "en") { const w = document.createTreeWalker(tmp, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) n.data = I18N.t(n.data); }
+  $("#manifest").innerHTML = tmp.innerHTML.replace(/(<em>.*?<\/em>|[^\s<]+)/g, m => `<span class="wd">${m}</span>`);
+  manTween?.scrollTrigger?.kill(); manTween?.kill();
+  if (!reduce) manTween = gsap.to("#manifest .wd", { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: "#manifest", start: "top 80%", end: "bottom 45%", scrub: true } });
+}
+buildManifest();
+addEventListener("i18n", () => {
+  $$(".vf[data-t]").forEach(h => { const t = window.I18N ? I18N.t(h.dataset.t) : h.dataset.t; h.innerHTML = vf(t); h.setAttribute("aria-label", t); });
+  buildManifest(); ScrollTrigger.refresh();
+});
 
 /* пристрої: з нахилу в рівень, відблиск пробігає */
 $$(".work").forEach(s => {
@@ -789,5 +802,7 @@ if (fine && !reduce) {
   })();
 }
 </script>
+<script src="i18n/portfolio.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>

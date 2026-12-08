@@ -185,6 +185,7 @@
 
 <script>
 const $ = s => document.querySelector(s);
+const T = s => window.I18N ? I18N.t(s) : s;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- рельєф: шум значень із кількох октав (детермінований) ---------- */
@@ -244,7 +245,7 @@ function buildMap() {
   }
   // вершина
   o.fillStyle = "#E9EFE6"; o.beginPath(); const tx = peak.x * MW, ty = peak.y * MH; o.moveTo(tx, ty - 9); o.lineTo(tx + 8, ty + 6); o.lineTo(tx - 8, ty + 6); o.fill();
-  o.font = "600 13px 'Nunito Sans', sans-serif"; o.fillText("г. Тиха, " + Math.round(peak.h) + " м", tx + 12, ty + 4);
+  o.font = "600 13px 'Nunito Sans', sans-serif"; o.fillText(T("г. Тиха, " + Math.round(peak.h) + " м"), tx + 12, ty + 4);
   contourImg = off;
 }
 function drawMap() {
@@ -260,13 +261,14 @@ function drawMap() {
   // табори, старт, фініш
   const dot = (p, col, r, label) => { mx.fillStyle = col; mx.beginPath(); mx.arc(p.x * MW, p.y * MH, r, 0, 7); mx.fill(); mx.strokeStyle = "#0F1A16"; mx.lineWidth = 2; mx.stroke();
     if (label) { mx.fillStyle = "#E9EFE6"; mx.font = "600 12px 'Nunito Sans', sans-serif"; mx.fillText(label, p.x * MW + 10, p.y * MH - 8); } };
-  if (drawn > .02) dot(PTS[0], "#fff", 6, "Старт · с. Кедрове");
-  CAMPS.forEach((c, k) => { const p = PTS.find(q => q.seg === c); if (p && PTS.indexOf(p) < n) dot(p, "#9fd8b6", 6, `Табір ${k + 1}`); });
-  if (drawn >= 1) dot(PTS[PTS.length - 1], "#E8412C", 7, "Фініш");
+  if (drawn > .02) dot(PTS[0], "#fff", 6, T("Старт · с. Кедрове"));
+  CAMPS.forEach((c, k) => { const p = PTS.find(q => q.seg === c); if (p && PTS.indexOf(p) < n) dot(p, "#9fd8b6", 6, T(`Табір ${k + 1}`)); });
+  if (drawn >= 1) dot(PTS[PTS.length - 1], "#E8412C", 7, T("Фініш"));
   if (hoverIdx >= 0) { const p = PTS[hoverIdx]; mx.fillStyle = "rgba(232,65,44,.25)"; mx.beginPath(); mx.arc(p.x * MW, p.y * MH, 18, 0, 7); mx.fill(); dot(p, "#E8412C", 7); }
 }
 function animateRoute() { const t0 = performance.now(); (function f(t) { drawn = reduce ? 1 : Math.min(1, (t - t0) / 2600); drawMap(); if (drawn < 1) requestAnimationFrame(f); })(t0); }
 document.fonts.ready.then(() => { buildMap(); animateRoute(); });
+addEventListener("i18n", () => { if (contourImg) { buildMap(); drawMap(); } drawProf(); });
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { buildMap(); drawMap(); drawProf(); }, 150); });
 // «GPS» у шапці реагує на курсор над картою
 mc.parentElement.addEventListener("mousemove", e => { const r = mc.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
@@ -280,15 +282,15 @@ function drawProf() {
   const d = Math.min(devicePixelRatio, 2); PW = pc.clientWidth; PH = pc.clientHeight; pc.width = PW * d; pc.height = PH * d; px.setTransform(d, 0, 0, d, 0, 0);
   px.clearRect(0, 0, PW, PH); px.font = "11px 'JetBrains Mono', monospace";
   for (let h = Math.ceil(minH / 250) * 250; h < maxH; h += 250) { px.strokeStyle = "rgba(233,239,230,.08)"; px.beginPath(); px.moveTo(46, PY(h)); px.lineTo(PW - 10, PY(h)); px.stroke(); px.fillStyle = "#8FA39A"; px.fillText(h, 0, PY(h) + 4); }
-  for (let k = 0; k <= 24; k += 4) { px.fillStyle = "#8FA39A"; px.fillText(k + " км", PX(k) - 12, PH - 8); }
+  for (let k = 0; k <= 24; k += 4) { px.fillStyle = "#8FA39A"; px.fillText(T(k + " км"), PX(k) - 12, PH - 8); }
   // дні — фонові смуги
   [1, 2, 3].forEach(dn => { const ps = PTS.filter(p => dayOf(p) === dn), a = PX(ps[0].d), b = PX(ps[ps.length - 1].d);
-    px.fillStyle = dn % 2 ? "rgba(233,239,230,.03)" : "rgba(233,239,230,0)"; px.fillRect(a, 10, b - a, PH - 40); px.fillStyle = "#8FA39A"; px.fillText("ДЕНЬ " + dn, a + 8, 22); });
+    px.fillStyle = dn % 2 ? "rgba(233,239,230,.03)" : "rgba(233,239,230,0)"; px.fillRect(a, 10, b - a, PH - 40); px.fillStyle = "#8FA39A"; px.fillText(T("ДЕНЬ") + " " + dn, a + 8, 22); });
   const g = px.createLinearGradient(0, PY(maxH), 0, PH - 30); g.addColorStop(0, "rgba(232,65,44,.35)"); g.addColorStop(1, "rgba(232,65,44,0)");
   px.beginPath(); PTS.forEach((p, i) => i ? px.lineTo(PX(p.d), PY(p.h)) : px.moveTo(PX(p.d), PY(p.h))); px.lineTo(PX(24), PH - 30); px.lineTo(PX(0), PH - 30); px.fillStyle = g; px.fill();
   px.beginPath(); PTS.forEach((p, i) => i ? px.lineTo(PX(p.d), PY(p.h)) : px.moveTo(PX(p.d), PY(p.h))); px.strokeStyle = "#E8412C"; px.lineWidth = 2.5; px.stroke();
   // вершина
-  px.fillStyle = "#E9EFE6"; px.fillText("▲ " + Math.round(peak.h) + " м", PX(peak.d) - 20, PY(peak.h) - 10);
+  px.fillStyle = "#E9EFE6"; px.fillText(T("▲ " + Math.round(peak.h) + " м"), PX(peak.d) - 20, PY(peak.h) - 10);
   if (hoverIdx >= 0) { const p = PTS[hoverIdx]; px.strokeStyle = "rgba(233,239,230,.4)"; px.setLineDash([4, 4]); px.beginPath(); px.moveTo(PX(p.d), 10); px.lineTo(PX(p.d), PH - 30); px.stroke(); px.setLineDash([]);
     px.fillStyle = "#E8412C"; px.beginPath(); px.arc(PX(p.d), PY(p.h), 6, 0, 7); px.fill(); px.strokeStyle = "#16241F"; px.lineWidth = 2; px.stroke(); }
 }
@@ -343,5 +345,7 @@ $("#book").addEventListener("submit", e => { e.preventDefault();
   if ($("#tel").value.replace(/\D/g, "").length < 12) { $("#ok").style.color = "#E8412C"; $("#ok").textContent = "Вкажіть телефон повністю."; $("#tel").focus(); return; }
   $("#ok").style.color = ""; $("#ok").textContent = `Бронь на ${$("#ppl").value} ос. прийнято, гід зателефонує впродовж дня. (Демо.)`; });
 </script>
+<script src="../i18n/verkh.js"></script>
+<script src="../i18n.js"></script>
 </body>
 </html>

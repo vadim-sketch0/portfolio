@@ -108,7 +108,7 @@
   </div>
 
   <div class="board" id="board" aria-label="Поле для набору тексту. Натисніть і починайте друкувати.">
-    <div class="text" id="text"><div class="lines" id="lines"></div><span id="caret"></span></div>
+    <div class="text" id="text" data-no-i18n><div class="lines" id="lines"></div><span id="caret"></span></div>
     <input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Набір тексту">
     <div class="focus" id="focus">Натисніть сюди й починайте друкувати</div>
   </div>
@@ -123,7 +123,7 @@
     <div class="acts"><button class="again" id="again">Ще раз <kbd style="margin-left:6px">Tab</kbd></button><span class="badge" id="badge"></span></div>
   </section>
 
-  <div class="kb" id="kb" aria-hidden="true"></div>
+  <div class="kb" id="kb" aria-hidden="true" data-no-i18n></div>
 </main>
 
 <footer><div class="wrap"><span>ТАЙП — вигаданий продукт. Концепт для портфоліо.</span><span class="mono">Vanilla JS · Canvas</span></div></footer>
@@ -263,5 +263,7 @@ addEventListener("resize", () => paint());
 document.fonts.ready.then(() => paint());
 reset();
 </script>
+<script src="../i18n/taip.js"></script>
+<script src="../i18n.js"></script>
 </body>
 </html>
