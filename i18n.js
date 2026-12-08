@@ -99,7 +99,7 @@
 
   /* ---------- перемикач ---------- */
   function ui() {
-    if (document.getElementById("i18n-sw")) return;
+    if (document.getElementById("i18n-sw") || /[?&]noui/.test(location.search)) return;
     const s = document.currentScript || document.querySelector('script[src$="i18n.js"]');
     const off = (s && s.dataset.bottom) || "16", offM = (s && s.dataset.bottomM) || off, side = (s && s.dataset.side) || "left";
     const st = document.createElement("style");
@@ -111,7 +111,7 @@
       @media (max-width:900px){#i18n-sw{bottom:calc(${offM}px + env(safe-area-inset-bottom,0px))}}`;
     document.head.appendChild(st);
     const box = document.createElement("div"); box.id = "i18n-sw"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Мова / Language"); box.dataset.noI18n = "";
-    box.innerHTML = `<button data-l="uk" lang="uk" aria-label="Українська">UA</button><button data-l="en" lang="en" aria-label="English">EN</button>`;
+    box.innerHTML = `<button data-l="en" lang="en" aria-label="English">EN</button><button data-l="uk" lang="uk" aria-label="Українська">UA</button>`;
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
     document.body.appendChild(box);
   }
@@ -127,12 +127,12 @@
   function init() {
     const q = new URLSearchParams(location.search).get("lang");
     let l = q; if (!l) { try { l = localStorage.getItem(KEY); } catch (_) {} }
-    if (!l) l = (navigator.languages || [navigator.language]).some(x => /^(uk|ru)/i.test(x)) ? "uk" : "en";
+    if (l !== "uk" && l !== "en") l = "en"; // англійська — мова за замовчуванням
     ui();
     mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     setLang(l);
   }
   // ранній старт, щоб не було «мигання» українського тексту
-  try { const early = new URLSearchParams(location.search).get("lang") || localStorage.getItem(KEY); if (early === "en") document.documentElement.lang = "en"; } catch (_) {}
+  try { const early = new URLSearchParams(location.search).get("lang") || localStorage.getItem(KEY); document.documentElement.lang = early === "uk" ? "uk" : "en"; } catch (_) { document.documentElement.lang = "en"; }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

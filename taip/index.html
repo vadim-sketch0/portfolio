@@ -246,7 +246,7 @@ function chart() {
   x.beginPath(); data.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.lineTo(X(data.length - 1), h - 24); x.lineTo(X(0), h - 24); x.fillStyle = grad; x.fill();
   x.beginPath(); data.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.strokeStyle = "#FF5E3A"; x.lineWidth = 2.5; x.stroke();
   x.fillStyle = "#ff8a70"; errAt.forEach(t => { const i = Math.min(data.length - 1, t / mode * (data.length - 1)); x.beginPath(); x.arc(X(i), h - 14, 3, 0, 7); x.fill(); });
-  x.fillStyle = "#77746e"; x.fillText("0 с", 30, h - 2); x.fillText(mode + " с", w - 40, h - 2);
+  const T = v => window.I18N ? I18N.t(v) : v; x.fillStyle = "#77746e"; x.fillText(T("0 с"), 30, h - 2); x.fillText(T(mode + " с"), w - 40, h - 2);
 }
 
 /* ---------- режими й скидання ---------- */

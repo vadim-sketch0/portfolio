@@ -125,6 +125,9 @@ const cart = ZERNO.get();
 if (!cart.length) $("#main").innerHTML = `<div class="empty"><h1>Кошик порожній</h1><p>Оберіть каву на <a href="index.html#coffee" style="color:var(--crema)">головній</a>.</p></div>`;
 const CITIES = ["Київ", "Львів", "Одеса", "Харків", "Дніпро", "Вінниця", "Запоріжжя", "Івано-Франківськ", "Тернопіль", "Ужгород", "Чернігів", "Полтава", "Житомир", "Рівне", "Луцьк", "Черкаси", "Суми", "Миколаїв", "Херсон", "Кропивницький", "Хмельницький", "Чернівці", "Біла Церква", "Ірпінь", "Бровари"];
 const COST = { branch: 70, locker: 60, courier: 120 };
+// місто приймаємо і українською, і англійською (у режимі EN)
+const cityName = c => window.I18N ? I18N.t(c) : c;
+const isCity = v => CITIES.some(c => c === v || cityName(c) === v);
 let step = 1;
 const sub = ZERNO.total(cart), free = sub >= ZERNO.FREE;
 function totals() {
@@ -145,7 +148,7 @@ if (cart.length) {
   });
   // підказки міст
   const city = $("#city"), list = $("#cityList"); let sel = -1;
-  const show = () => { const q = city.value.trim().toLowerCase(), r = q ? CITIES.filter(c => c.toLowerCase().startsWith(q)).slice(0, 6) : [];
+  const show = () => { const q = city.value.trim().toLowerCase(), r = q ? CITIES.filter(c => c.toLowerCase().startsWith(q) || cityName(c).toLowerCase().startsWith(q)).slice(0, 6) : [];
     list.innerHTML = r.map((c, i) => `<li role="option" aria-selected="${i === sel}">${c}</li>`).join(""); list.hidden = !r.length; city.setAttribute("aria-expanded", !!r.length); };
   city.addEventListener("input", () => { sel = -1; show(); });
   city.addEventListener("keydown", e => { const n = list.children.length; if (!n) return;
@@ -164,7 +167,7 @@ function go(n) {
   $("#back").hidden = n === 1; $("#next").textContent = n === 3 ? "Підтвердити замовлення" : "Далі →"; $("#err").textContent = ""; totals();
   f.querySelector(`section[data-s="${n}"] input:not([type=radio])`)?.focus();
 }
-const need = (...ids) => { const bad = ids.filter(id => !$("#" + id).value.trim() || (id === "ph" && $("#ph").value.replace(/\D/g, "").length < 12) || (id === "city" && !CITIES.includes($("#city").value.trim())));
+const need = (...ids) => { const bad = ids.filter(id => !$("#" + id).value.trim() || (id === "ph" && $("#ph").value.replace(/\D/g, "").length < 12) || (id === "city" && !isCity($("#city").value.trim())));
   ids.forEach(id => $("#" + id).classList.toggle("bad", bad.includes(id))); if (bad.length) { $("#" + bad[0]).focus(); } return !bad.length; };
 $("#back").onclick = () => go(step - 1);
 f.addEventListener("submit", e => {

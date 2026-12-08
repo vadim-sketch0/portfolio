@@ -399,7 +399,10 @@ window.WORKS_DATA = WORKS;
 /* ===================================================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const pad = n => String(n).padStart(2, "0");
-const img = (slug, f) => `work/${slug}/${f}.webp`;
+const LANG0 = (() => { try { const q = new URLSearchParams(location.search).get("lang") || localStorage.getItem("site_lang"); return q === "uk" ? "uk" : "en"; } catch (_) { return "en"; } })();
+const curLang = () => (window.I18N && I18N.lang) || LANG0;
+const img = (slug, f) => `work/${slug}/${curLang() === "en" ? "en/" : ""}${f}.webp`;
+window.WORK_IMG = img;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile = matchMedia("(max-width: 900px)").matches;
@@ -474,6 +477,14 @@ function buildManifest() {
   if (!reduce) manTween = gsap.to("#manifest .wd", { opacity: 1, stagger: .05, ease: "none", scrollTrigger: { trigger: "#manifest", start: "top 80%", end: "bottom 45%", scrub: true } });
 }
 buildManifest();
+function refreshShots() {
+  $$(".device[data-case]").forEach(d => {
+    const slug = d.dataset.case;
+    d.querySelector(".browser .scr").style.backgroundImage = `url('${img(slug, "d1")}')`;
+    d.querySelector(".phone .scr").style.backgroundImage = `url('${img(slug, "m1")}')`;
+  });
+}
+addEventListener("i18n", refreshShots);
 addEventListener("i18n", () => {
   $$(".vf[data-t]").forEach(h => { const t = window.I18N ? I18N.t(h.dataset.t) : h.dataset.t; h.innerHTML = vf(t); h.setAttribute("aria-label", t); });
   buildManifest(); ScrollTrigger.refresh();
@@ -768,7 +779,8 @@ if (fine && !reduce) {
   const sc = new THREE.Scene(), oc = new THREE.OrthographicCamera(-innerWidth / 2, innerWidth / 2, innerHeight / 2, -innerHeight / 2, -10, 10);
   addEventListener("resize", () => { tr.setSize(innerWidth, innerHeight, false); Object.assign(oc, { left: -innerWidth / 2, right: innerWidth / 2, top: innerHeight / 2, bottom: -innerHeight / 2 }); oc.updateProjectionMatrix(); });
   const loader = new THREE.TextureLoader(), tex = {};
-  WORKS.forEach(w => { tex[w.slug] = loader.load(`work/${w.slug}/d1.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; }); });
+  const loadTex = () => WORKS.forEach(w => { tex[w.slug] = loader.load(window.WORK_IMG(w.slug, "d1"), t => { t.colorSpace = THREE.SRGBColorSpace; }); });
+  loadTex(); addEventListener("i18n", loadTex);
   const um = new THREE.ShaderMaterial({ transparent: true,
     uniforms: { uTex: { value: null }, uVel: { value: new THREE.Vector2() }, uAlpha: { value: 0 }, uTime: { value: 0 } },
     vertexShader: `uniform vec2 uVel; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position;
